@@ -1,0 +1,91 @@
+```mermaid
+classDiagram
+    class Jogador {
+        -string nome
+        -Simbolo simbolo
+        -number derrotas
+        -number vitorias
+        -number empates
+        -Partida | null partidaAtual
+
+        +Jogador(nome: string)
+        +get nome() string
+        +set nome(valor: string) void
+        +get simbolo() Simbolo
+        +set simbolo(valor: Simbolo) void
+        +get derrotas() number
+        +get vitorias() number
+        +get empates() number
+        +get jogando() boolean
+
+        +entrarEmPartida(partida: Partida) void
+        +sairDaPartida(partida: Partida) void
+        +addDerrota() void
+        +addVitoria() void
+        +addEmpate() void
+    }
+
+    class Tabuleiro {
+        -Simbolo[][] casas
+        -Simbolo[] simbolos
+        -RetornoJogada resultado
+        -Simbolo simboloJogadorAtual
+
+        +get casas() Simbolo[][]
+        +get simbolos() Simbolo[]
+        +get resultado() RetornoJogada
+        +get simboloJogadorAtual() Simbolo
+
+        +jogada(coordenada: Coordenada) RetornoJogada
+        -verificarResultado() RetornoJogada
+    }
+
+    class Partida {
+        -number rodadas
+        -Tabuleiro[] rodadasJogadas
+        -Tabuleiro | null tabuleiroAtual
+        -Jogador jogador1
+        -Jogador jogador2
+
+        +Partida(rodadas: number, j1: Jogador, j2: Jogador)
+        +get rodadas() number
+        +get rodadasJogadas() Tabuleiro[]
+        +get tabuleiroAtual() Tabuleiro | null
+        +get jogador1() Jogador
+        +get jogador2() Jogador
+
+        +iniciar() void
+        +criarRodada() void
+        +processarResultado() void
+        -calcularResultadoFinal() void
+    }
+
+    class Coordenada {
+        <<type>>
+        number linha
+        number coluna
+    }
+
+    class RetornoJogada {
+        <<type>>
+        casa-ocupada
+        continuar
+        ganhou
+        empatou
+    }
+
+    class Simbolo {
+        <<type>>
+        O
+        X
+    }
+
+    Partida "1" o-- "2" Jogador : possui
+    Jogador "0..2" --> "0..1" Partida : partidaAtual
+    Partida "1" *-- "0..*" Tabuleiro : historico
+    Partida "1" *-- "0..1" Tabuleiro : tabuleiroAtual
+    Tabuleiro ..> Coordenada : recebe
+    Tabuleiro ..> RetornoJogada : retorna
+    Tabuleiro ..> Simbolo : usa
+    Jogador ..> Simbolo : usa
+```
