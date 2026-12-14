@@ -27,14 +27,18 @@ classDiagram
 
     class Tabuleiro {
         -Simbolo[][] casas
-        -Simbolo[] simbolos
         -RetornoJogada resultado
-        -Simbolo simboloJogadorAtual
+        -Simbolo simboloInicial
+        -Simbolo simboloAtual
+        -Simbolo | null simboloFinal
 
+        +Tabuleiro(simboloInicial: Simbolo)
         +get casas() Simbolo[][]
-        +get simbolos() Simbolo[]
+        +get simbolos() readonly Simbolo[]
         +get resultado() RetornoJogada
-        +get simboloJogadorAtual() Simbolo
+        +get simboloInicial() Simbolo
+        +get simboloAtual() Simbolo
+        +get simboloFinal() Simbolo | null
 
         +jogada(coordenada: Coordenada) RetornoJogada
         -verificarResultado() RetornoJogada

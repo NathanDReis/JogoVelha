@@ -1,23 +1,23 @@
 {
   // Visit https://aka.ms/tsconfig to read more about this file
   "compilerOptions": {
-    // File Layout
-    "rootDir": "./src",
-    "outDir": "./dist",
+    // File Layout agora quem gera o JS é o Vite
+    // "rootDir": "./src",
+    // "outDir": "./dist",
 
     // Environment Settings
     // See also https://aka.ms/tsconfig/module
     "module": "esnext",
     "moduleResolution": "bundler",
     "target": "es2022",
-    "types": [],
+    "types": ["vite/client"],
     // For nodejs:
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     // "types": ["node"],
     // and npm install -D @types/node
 
     // Other Outputs
-    "sourceMap": true,
+    "sourceMap": false, // Agora quem gera o JS é o Vite
     // Só servem para bibliotecas não para apps
     "declaration": false,
     "declarationMap": false,
@@ -33,6 +33,7 @@
     // "noUnusedParameters": true,
     // "noFallthroughCasesInSwitch": true,
     // "noPropertyAccessFromIndexSignature": true,
+    "noEmit": true,
 
     // Recommended Options
     "strict": true,

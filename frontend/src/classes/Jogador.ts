@@ -1,5 +1,5 @@
 import type { Partida } from ".";
-import type { Simbolo } from "../types";
+import { type Simbolo } from "../types";
 
 export class Jogador {
     private _nome!: string;
