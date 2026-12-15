@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Tabuleiro } from "../classes";
-import { jogarTodas } from "./helpers";
+import { jogadasParaEmpate, jogadasParaJogoGanho, jogarTodas } from "./helpers";
 
 // Todo teste segue o padrão AAA
 // ----------------------------------------------
@@ -20,6 +20,13 @@ describe("Tabuleiro", () => {
         const atual = tabuleiro.simboloAtual;
         expect(inicial).toBe("O");
         expect(atual).toBe("O");
+    });
+    it("alterar o array retornado por casas não altera o tabuleiro", () => {
+        const tabuleiro = new Tabuleiro("X");
+        const casas = tabuleiro.casas;
+        casas[0]![0] = "O";
+        const casasAtuais = tabuleiro.casas;
+        expect(casasAtuais.flat().every(c => c === null)).toBe(true);
     });
     
     describe("Jogada", () => {
@@ -60,59 +67,41 @@ describe("Tabuleiro", () => {
         });
         it("jogada com coluna negativa", () => {
             const tabuleiro = new Tabuleiro("O");
-            expect(
-                () => 
-                    tabuleiro.jogada({
-                        linha: 2,
-                        coluna: -1
-                    })
+            expect(() => 
+                tabuleiro.jogada({ linha: 2, coluna: -1 })
             ).toThrow("Coordenada fora do tabuleiro.");
         });
         it("jogada com coluna em decimal", () => {
             const tabuleiro = new Tabuleiro("O");
-            expect(
-                () => 
-                    tabuleiro.jogada({
-                        linha: 0,
-                        coluna: 1.5
-                    })
+            expect(() => 
+                tabuleiro.jogada({ linha: 0, coluna: 1.5 })
             ).toThrow("Coordenada fora do tabuleiro.");
         });
         it("jogada com linha acima de 2", () => {
             const tabuleiro = new Tabuleiro("O");
-            expect(
-                () => 
-                    tabuleiro.jogada({
-                        linha: 3,
-                        coluna: 2
-                    })
+            expect(() => 
+                tabuleiro.jogada({ linha: 3, coluna: 2 })
+            ).toThrow("Coordenada fora do tabuleiro.");
+        });
+        it("jogada com linha negativa", () => {
+            const tabuleiro = new Tabuleiro("O");
+            expect(() => 
+                tabuleiro.jogada({ linha: -3, coluna: 2 })
             ).toThrow("Coordenada fora do tabuleiro.");
         });
         it("jogada apos um fim de jogo ganho", () => {
             const tabuleiro = new Tabuleiro("X");
-            expect(() => jogarTodas(tabuleiro, [
-                { linha: 0, coluna: 0 }, // X
-                { linha: 0, coluna: 2 }, // O
-                { linha: 1, coluna: 0 }, // X
-                { linha: 0, coluna: 1 }, // O
-                { linha: 2, coluna: 0 }, // X ganhou
-                { linha: 1, coluna: 1 }, // X
-            ])).toThrow("Esta rodada já terminou.");
+            jogarTodas(tabuleiro, jogadasParaJogoGanho);
+            expect(() => 
+                tabuleiro.jogada({ linha: 1, coluna: 1 })
+            ).toThrow("Esta rodada já terminou.");
         });
         it("jogada apos um fim de jogo empatado", () => {
             const tabuleiro = new Tabuleiro("X");
-            expect(() => jogarTodas(tabuleiro, [
-                { linha: 0, coluna: 0 }, // X
-                { linha: 1, coluna: 1 }, // O
-                { linha: 2, coluna: 2 }, // X
-                { linha: 0, coluna: 1 }, // O
-                { linha: 2, coluna: 1 }, // X
-                { linha: 2, coluna: 0 }, // O
-                { linha: 0, coluna: 2 }, // X
-                { linha: 1, coluna: 2 }, // O
-                { linha: 1, coluna: 0 }, // X
-                { linha: 1, coluna: 0 }, // X
-            ])).toThrow("Esta rodada já terminou.");
+            jogarTodas(tabuleiro, jogadasParaEmpate);
+            expect(() => 
+                tabuleiro.jogada({ linha: 1, coluna: 0 })
+            ).toThrow("Esta rodada já terminou.");
         });
     });
     
@@ -171,17 +160,7 @@ describe("Tabuleiro", () => {
         });
         it("vitoria na 9 jogada deve retornar ganhou", () => {
             const tabuleiro = new Tabuleiro("X");
-            const retorno = jogarTodas(tabuleiro, [
-                { linha: 0, coluna: 0 }, // X
-                { linha: 1, coluna: 1 }, // O
-                { linha: 2, coluna: 2 }, // X
-                { linha: 0, coluna: 1 }, // O
-                { linha: 2, coluna: 1 }, // X
-                { linha: 2, coluna: 0 }, // O
-                { linha: 0, coluna: 2 }, // X
-                { linha: 1, coluna: 0 }, // O
-                { linha: 1, coluna: 2 }, // X
-            ]);
+            const retorno = jogarTodas(tabuleiro, jogadasParaJogoGanho);
             const simbolo = tabuleiro.simboloVencedor;
             expect(retorno).toBe("ganhou");
             expect(simbolo).toBe("X");
@@ -191,20 +170,10 @@ describe("Tabuleiro", () => {
     describe("Empate", () => {
         it("empate apos 9 jogadas sem vencedor", () => {
             const tabuleiro = new Tabuleiro("X");
-            const retorno = jogarTodas(tabuleiro, [
-                { linha: 0, coluna: 0 }, // X
-                { linha: 1, coluna: 1 }, // O
-                { linha: 2, coluna: 2 }, // X
-                { linha: 0, coluna: 1 }, // O
-                { linha: 2, coluna: 1 }, // X
-                { linha: 2, coluna: 0 }, // O
-                { linha: 0, coluna: 2 }, // X
-                { linha: 1, coluna: 2 }, // O
-                { linha: 1, coluna: 0 }, // X
-            ]);
+            const retorno = jogarTodas(tabuleiro, jogadasParaEmpate);
             const simbolo = tabuleiro.simboloVencedor;
             expect(retorno).toBe("empatou");
-            expect(simbolo).toBe(null);
+            expect(simbolo).toBeNull();
         });
     });
 });

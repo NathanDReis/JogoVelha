@@ -16,3 +16,27 @@ export function jogarTodas(tabuleiro: Tabuleiro, coordenadas: Coordenada[]): Ret
     }
     return retorno;
 }
+
+export const jogadasParaEmpate = [
+    { linha: 0, coluna: 0 }, // Jogador 1
+    { linha: 1, coluna: 1 }, // Jogador 2
+    { linha: 2, coluna: 2 }, // Jogador 1
+    { linha: 0, coluna: 1 }, // Jogador 2
+    { linha: 2, coluna: 1 }, // Jogador 1
+    { linha: 2, coluna: 0 }, // Jogador 2
+    { linha: 0, coluna: 2 }, // Jogador 1
+    { linha: 1, coluna: 2 }, // Jogador 2
+    { linha: 1, coluna: 0 }, // Jogador 1
+]
+
+export const jogadasParaJogoGanho = [
+    { linha: 0, coluna: 0 }, // Jogador 1
+    { linha: 1, coluna: 1 }, // Jogador 2
+    { linha: 2, coluna: 2 }, // Jogador 1
+    { linha: 0, coluna: 1 }, // Jogador 2
+    { linha: 2, coluna: 1 }, // Jogador 1
+    { linha: 2, coluna: 0 }, // Jogador 2
+    { linha: 0, coluna: 2 }, // Jogador 1
+    { linha: 1, coluna: 0 }, // Jogador 2
+    { linha: 1, coluna: 2 }, // Jogador 1
+]
