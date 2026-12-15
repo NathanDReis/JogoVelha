@@ -144,4 +144,24 @@ describe("Tabuleiro", () => {
             expect(simbolo).toBe("O");
         });
     });
+
+    describe("Empate", () => {
+        it("empate apos 9 jogadas sem vencedor", () => {
+            const tabuleiro = new Tabuleiro("X");
+            const retorno = jogarTodas(tabuleiro, [
+                { linha: 0, coluna: 0 }, // X
+                { linha: 1, coluna: 1 }, // O
+                { linha: 2, coluna: 2 }, // X
+                { linha: 0, coluna: 1 }, // O
+                { linha: 2, coluna: 1 }, // X
+                { linha: 2, coluna: 0 }, // O
+                { linha: 0, coluna: 2 }, // X
+                { linha: 1, coluna: 2 }, // O
+                { linha: 1, coluna: 0 }, // X
+            ]);
+            const simbolo = tabuleiro.simboloVencedor;
+            expect(retorno).toBe("empatou");
+            expect(simbolo).toBe(null);
+        });
+    });
 });
