@@ -16,11 +16,8 @@ describe("Tabuleiro", () => {
     it("atribui o simbolo inicial corretamente", () => {
         const tabuleiro = new Tabuleiro("O");
         const inicial = tabuleiro.simboloInicial;
-        expect(inicial).toBe("O");
-    });
-    it("atribui o simbolo atual corretamente", () => {
-        const tabuleiro = new Tabuleiro("O");
         const atual = tabuleiro.simboloAtual;
+        expect(inicial).toBe("O");
         expect(atual).toBe("O");
     });
     
@@ -128,8 +125,8 @@ describe("Tabuleiro", () => {
                 coluna: 2
             }); // O
             const simbolo = tabuleiro.simboloVencedor;
-            expect(simbolo).toBe("O");
             expect(retorno).toBe("ganhou");
+            expect(simbolo).toBe("O");
         });
         it("vitoria por coluna", () => {
             const tabuleiro = new Tabuleiro("O");
@@ -154,8 +151,8 @@ describe("Tabuleiro", () => {
                 coluna: 0
             }); // O
             const simbolo = tabuleiro.simboloVencedor;
-            expect(simbolo).toBe("O");
             expect(retorno).toBe("ganhou");
+            expect(simbolo).toBe("O");
         });
         it("vitoria por diagonal", () => {
             const tabuleiro = new Tabuleiro("O");
@@ -180,8 +177,8 @@ describe("Tabuleiro", () => {
                 coluna: 2
             }); // O
             const simbolo = tabuleiro.simboloVencedor;
-            expect(simbolo).toBe("O");
             expect(retorno).toBe("ganhou");
+            expect(simbolo).toBe("O");
         });
         it("vitoria por diagonal invertida", () => {
             const tabuleiro = new Tabuleiro("O");
@@ -206,8 +203,8 @@ describe("Tabuleiro", () => {
                 coluna: 0
             }); // O
             const simbolo = tabuleiro.simboloVencedor;
-            expect(simbolo).toBe("O");
             expect(retorno).toBe("ganhou");
+            expect(simbolo).toBe("O");
         });
     });
 });
