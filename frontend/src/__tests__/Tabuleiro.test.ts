@@ -122,7 +122,7 @@ describe("Tabuleiro", () => {
             it("jogada com coluna negativa", () => {
                 const tabuleiro = new Tabuleiro("O");
                 expect(() => 
-                    tabuleiro.jogada({ linha: 2, coluna: -1 })
+                    tabuleiro.jogada({ linha: 0, coluna: -1 })
                 ).toThrow("Coordenada fora do tabuleiro.");
             });
             it("jogada com coluna em decimal", () => {
@@ -134,13 +134,13 @@ describe("Tabuleiro", () => {
             it("jogada com linha acima de 2", () => {
                 const tabuleiro = new Tabuleiro("O");
                 expect(() => 
-                    tabuleiro.jogada({ linha: 3, coluna: 2 })
+                    tabuleiro.jogada({ linha: 3, coluna: 0 })
                 ).toThrow("Coordenada fora do tabuleiro.");
             });
             it("jogada com linha negativa", () => {
                 const tabuleiro = new Tabuleiro("O");
                 expect(() => 
-                    tabuleiro.jogada({ linha: -3, coluna: 2 })
+                    tabuleiro.jogada({ linha: -1, coluna: 0 })
                 ).toThrow("Coordenada fora do tabuleiro.");
             });
         });
