@@ -143,6 +143,23 @@ describe("Tabuleiro", () => {
             expect(retorno).toBe("ganhou");
             expect(simbolo).toBe("O");
         });
+        it("vitoria na 9 jogada deve retornar ganhou", () => {
+            const tabuleiro = new Tabuleiro("X");
+            const retorno = jogarTodas(tabuleiro, [
+                { linha: 0, coluna: 0 }, // X
+                { linha: 1, coluna: 1 }, // O
+                { linha: 2, coluna: 2 }, // X
+                { linha: 0, coluna: 1 }, // O
+                { linha: 2, coluna: 1 }, // X
+                { linha: 2, coluna: 0 }, // O
+                { linha: 0, coluna: 2 }, // X
+                { linha: 1, coluna: 0 }, // O
+                { linha: 1, coluna: 2 }, // X
+            ]);
+            const simbolo = tabuleiro.simboloVencedor;
+            expect(retorno).toBe("ganhou");
+            expect(simbolo).toBe("X");
+        });
     });
 
     describe("Empate", () => {
