@@ -2,7 +2,7 @@
 classDiagram
     class Jogador {
         -string nome
-        -Simbolo simbolo
+        -Simbolo | null simbolo
         -number derrotas
         -number vitorias
         -number empates
@@ -10,9 +10,7 @@ classDiagram
 
         +Jogador(nome: string)
         +get nome() string
-        +set nome(valor: string) void
-        +get simbolo() Simbolo
-        +set simbolo(valor: Simbolo) void
+        +get simbolo() Simbolo | null
         +get derrotas() number
         +get vitorias() number
         +get empates() number
@@ -20,6 +18,8 @@ classDiagram
 
         +entrarEmPartida(partida: Partida) void
         +sairDaPartida(partida: Partida) void
+        +definirSimbolo(simbolo: Simbolo) void
+        +definirNome(nome: string) void
         +addDerrota() void
         +addVitoria() void
         +addEmpate() void
