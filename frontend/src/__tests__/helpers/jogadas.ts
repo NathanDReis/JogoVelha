@@ -17,7 +17,7 @@ export function jogarTodas(tabuleiro: Tabuleiro, coordenadas: Coordenada[]): Ret
     return retorno;
 }
 
-export const jogadasParaEmpate = [
+export const coordenadasParaEmpate: Coordenada[] = [
     { linha: 0, coluna: 0 }, // Jogador 1
     { linha: 1, coluna: 1 }, // Jogador 2
     { linha: 2, coluna: 2 }, // Jogador 1
@@ -29,7 +29,7 @@ export const jogadasParaEmpate = [
     { linha: 1, coluna: 0 }, // Jogador 1
 ]
 
-export const jogadasParaJogoGanho = [
+export const coordenadasParaJogoGanhoUltimaJogada: Coordenada[] = [
     { linha: 0, coluna: 0 }, // Jogador 1
     { linha: 1, coluna: 1 }, // Jogador 2
     { linha: 2, coluna: 2 }, // Jogador 1
