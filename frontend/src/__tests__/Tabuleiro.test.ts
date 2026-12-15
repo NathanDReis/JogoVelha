@@ -88,6 +88,32 @@ describe("Tabuleiro", () => {
                     })
             ).toThrow("Coordenada fora do tabuleiro.");
         });
+        it("jogada apos um fim de jogo ganho", () => {
+            const tabuleiro = new Tabuleiro("X");
+            expect(() => jogarTodas(tabuleiro, [
+                { linha: 0, coluna: 0 }, // X
+                { linha: 0, coluna: 2 }, // O
+                { linha: 1, coluna: 0 }, // X
+                { linha: 0, coluna: 1 }, // O
+                { linha: 2, coluna: 0 }, // X ganhou
+                { linha: 1, coluna: 1 }, // X
+            ])).toThrow("Esta rodada já terminou.");
+        });
+        it("jogada apos um fim de jogo empatado", () => {
+            const tabuleiro = new Tabuleiro("X");
+            expect(() => jogarTodas(tabuleiro, [
+                { linha: 0, coluna: 0 }, // X
+                { linha: 1, coluna: 1 }, // O
+                { linha: 2, coluna: 2 }, // X
+                { linha: 0, coluna: 1 }, // O
+                { linha: 2, coluna: 1 }, // X
+                { linha: 2, coluna: 0 }, // O
+                { linha: 0, coluna: 2 }, // X
+                { linha: 1, coluna: 2 }, // O
+                { linha: 1, coluna: 0 }, // X
+                { linha: 1, coluna: 0 }, // X
+            ])).toThrow("Esta rodada já terminou.");
+        });
     });
     
     describe("Vitoria", () => {
