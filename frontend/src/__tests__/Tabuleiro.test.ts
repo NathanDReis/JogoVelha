@@ -15,7 +15,7 @@ describe("Tabuleiro", () => {
         const casas = tabuleiro.casas; // Act
         expect(casas.flat().every(c => c === null)).toBe(true); // Assert
     });
-    it("atribui o simbolo inicial e atual corretamente", () => {
+    it("atribui o símbolo inicial e atual corretamente", () => {
         const tabuleiro = new Tabuleiro("O");
         const inicial = tabuleiro.simboloInicial;
         const atual = tabuleiro.simboloAtual;
@@ -30,7 +30,7 @@ describe("Tabuleiro", () => {
         expect(casasAtuais.flat().every(c => c === null)).toBe(true);
     });
     
-    describe("Simbolo inicial Aleatorio", () => {
+    describe("Símbolo inicial aleatório", () => {
         afterEach(() => {
             vi.restoreAllMocks();
         });
@@ -52,7 +52,7 @@ describe("Tabuleiro", () => {
             const simbolo = tabuleiro.simboloInicial;
             expect(simbolo).toBe("O");
         });
-        it("random igual 0.5 sorteia X", () => {
+        it("random igual a 0.5 sorteia X", () => {
             vi.spyOn(Math, "random").mockReturnValue(0.5);
             const tabuleiro = new Tabuleiro(null);
             const simbolo = tabuleiro.simboloInicial;
@@ -64,12 +64,12 @@ describe("Tabuleiro", () => {
             const simbolo = tabuleiro.simboloInicial;
             expect(simbolo).toBe("X");
         });
-        it("random deve rodar uma unica vez", () => {
+        it("random deve rodar uma única vez", () => {
             const espiao = vi.spyOn(Math, "random");
             new Tabuleiro(null);
             expect(espiao).toHaveBeenCalledTimes(1);
         });
-        it("random nao deve rodar se passar o valor inicial", () => {
+        it("random não deve rodar se passar o símbolo inicial", () => {
             const espiao = vi.spyOn(Math, "random");
             new Tabuleiro("X");
             expect(espiao).not.toHaveBeenCalled();
@@ -77,8 +77,8 @@ describe("Tabuleiro", () => {
     });
     
     describe("Jogada", () => {
-        describe("Valida", () => {
-            it("jogada valida retorna continuar", () => {
+        describe("Válida", () => {
+            it("jogada válida retorna continuar", () => {
                 const tabuleiro = new Tabuleiro("X");
                 const retorno = tabuleiro.jogada({
                     linha: 2,
@@ -87,7 +87,7 @@ describe("Tabuleiro", () => {
                 
                 expect(retorno).toBe("continuar");
             });
-            it("jogada valida troca de simbolo", () => {
+            it("jogada válida troca de símbolo", () => {
                 const tabuleiro = new Tabuleiro("X");
                 tabuleiro.jogada({
                     linha: 2,
@@ -98,7 +98,7 @@ describe("Tabuleiro", () => {
             });
         });
 
-        describe("Casa Ocupada", () => {
+        describe("Casa ocupada", () => {
             it("jogada em casa ocupada retorna casa-ocupada", () => {
                 const tabuleiro = new Tabuleiro("O");
                 const retorno = jogarTodas(tabuleiro, [
@@ -145,15 +145,15 @@ describe("Tabuleiro", () => {
             });
         });
 
-        describe("Fim de Jogo", () => {
-            it("jogada apos um fim de jogo ganho", () => {
+        describe("Fim de jogo", () => {
+            it("jogada após um fim de jogo com vitória", () => {
                 const tabuleiro = new Tabuleiro("X");
                 jogarTodas(tabuleiro, coordenadasParaJogoGanhoUltimaJogada);
                 expect(() => 
                     tabuleiro.jogada({ linha: 1, coluna: 1 })
                 ).toThrow("Esta rodada já terminou.");
             });
-            it("jogada apos um fim de jogo empatado", () => {
+            it("jogada após um fim de jogo empatado", () => {
                 const tabuleiro = new Tabuleiro("X");
                 jogarTodas(tabuleiro, coordenadasParaEmpate);
                 expect(() => 
@@ -163,8 +163,8 @@ describe("Tabuleiro", () => {
         });
     });
     
-    describe("Vitoria", () => {
-        it("vitoria por linha", () => {
+    describe("Vitória", () => {
+        it("vitória por linha", () => {
             const tabuleiro = new Tabuleiro("O");
             const retorno = jogarTodas(tabuleiro, [
                 { linha: 0, coluna: 0 },
@@ -177,7 +177,7 @@ describe("Tabuleiro", () => {
             expect(retorno).toBe("ganhou");
             expect(simbolo).toBe("O");
         });
-        it("vitoria por coluna", () => {
+        it("vitória por coluna", () => {
             const tabuleiro = new Tabuleiro("O");
             const retorno = jogarTodas(tabuleiro, [
                 { linha: 0, coluna: 0 },
@@ -190,7 +190,7 @@ describe("Tabuleiro", () => {
             expect(retorno).toBe("ganhou");
             expect(simbolo).toBe("O");
         });
-        it("vitoria por diagonal", () => {
+        it("vitória por diagonal", () => {
             const tabuleiro = new Tabuleiro("O");
             const retorno = jogarTodas(tabuleiro, [
                 { linha: 0, coluna: 0 },
@@ -203,7 +203,7 @@ describe("Tabuleiro", () => {
             expect(retorno).toBe("ganhou");
             expect(simbolo).toBe("O");
         });
-        it("vitoria por diagonal invertida", () => {
+        it("vitória por diagonal invertida", () => {
             const tabuleiro = new Tabuleiro("O");
             const retorno = jogarTodas(tabuleiro, [
                 { linha: 0, coluna: 2 },
@@ -216,7 +216,7 @@ describe("Tabuleiro", () => {
             expect(retorno).toBe("ganhou");
             expect(simbolo).toBe("O");
         });
-        it("vitoria na 9 jogada deve retornar ganhou", () => {
+        it("vitória na 9ª jogada deve retornar ganhou", () => {
             const tabuleiro = new Tabuleiro("X");
             const retorno = jogarTodas(tabuleiro, coordenadasParaJogoGanhoUltimaJogada);
             const simbolo = tabuleiro.simboloVencedor;
@@ -226,7 +226,7 @@ describe("Tabuleiro", () => {
     });
 
     describe("Empate", () => {
-        it("empate apos 9 jogadas sem vencedor", () => {
+        it("empate após 9 jogadas sem vencedor", () => {
             const tabuleiro = new Tabuleiro("X");
             const retorno = jogarTodas(tabuleiro, coordenadasParaEmpate);
             const simbolo = tabuleiro.simboloVencedor;
