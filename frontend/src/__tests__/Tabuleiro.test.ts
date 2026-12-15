@@ -131,6 +131,12 @@ describe("Tabuleiro", () => {
                     tabuleiro.jogada({ linha: 0, coluna: 1.5 })
                 ).toThrow("Coordenada fora do tabuleiro.");
             });
+            it("jogada com coluna acima de 2", () => {
+                const tabuleiro = new Tabuleiro("O");
+                expect(() => 
+                    tabuleiro.jogada({ linha: 0, coluna: 3 })
+                ).toThrow("Coordenada fora do tabuleiro.");
+            });
             it("jogada com linha acima de 2", () => {
                 const tabuleiro = new Tabuleiro("O");
                 expect(() => 
@@ -141,6 +147,12 @@ describe("Tabuleiro", () => {
                 const tabuleiro = new Tabuleiro("O");
                 expect(() => 
                     tabuleiro.jogada({ linha: -1, coluna: 0 })
+                ).toThrow("Coordenada fora do tabuleiro.");
+            });
+            it("jogada com linha em decimal", () => {
+                const tabuleiro = new Tabuleiro("O");
+                expect(() => 
+                    tabuleiro.jogada({ linha: 1.5, coluna: 0 })
                 ).toThrow("Coordenada fora do tabuleiro.");
             });
         });
