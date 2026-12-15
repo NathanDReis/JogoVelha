@@ -64,6 +64,16 @@ describe("Tabuleiro", () => {
             const simbolo = tabuleiro.simboloInicial;
             expect(simbolo).toBe("X");
         });
+        it("random deve rodar uma unica vez", () => {
+            const espiao = vi.spyOn(Math, "random");
+            new Tabuleiro(null);
+            expect(espiao).toHaveBeenCalledTimes(1);
+        });
+        it("random nao deve rodar se passar o valor inicial", () => {
+            const espiao = vi.spyOn(Math, "random");
+            new Tabuleiro("X");
+            expect(espiao).not.toHaveBeenCalled();
+        });
     });
     
     describe("Jogada", () => {
