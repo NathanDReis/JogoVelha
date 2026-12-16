@@ -58,8 +58,11 @@ export class Partida {
         this._rodadas = rodadas;
     }
     public definirJogadores(j1: Jogador, j2: Jogador): void {
-        if (this.jogadoresDefinidos) {
-            throw new Error("Os jogadores já estão definidos.");
+        if (
+            this._tabuleiroAtual || 
+            this._rodadas === this._rodadasJogadas.length
+        ) {
+            throw new Error("Os jogadores só podem ser definidos antes de iniciar a partida.");
         }
 
         if (j1 === j2) {
@@ -93,7 +96,7 @@ export class Partida {
         if (mensagemJogadoresJogando.length > 0) {
             throw new Error(mensagemJogadoresJogando);
         }
-
+        
         j1.definirSimbolo("O");
         j2.definirSimbolo("X");
         j1.entrarEmPartida(this);
