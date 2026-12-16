@@ -252,4 +252,111 @@ describe("Partida", () => {
             });
         });
     });
+
+    describe("Placar Final", () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it("vitória do primeiro jogador.", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.4); // O
+
+            partida.definirJogadores(j1, j2);
+            partida.iniciar();
+            const rodada1 = jogarTodas(partida, coordenadasParaJogoGanhoUltimaJogada);
+            const rodada2 = jogarTodas(partida, coordenadasParaJogoGanhoUltimaJogada);
+            const rodada3 = jogarTodas(partida, coordenadasParaJogoGanhoSegundoJogador);
+            expect(rodada1).toBe("ganhou");
+            expect(rodada2).toBe("ganhou");
+            expect(rodada3).toBe("ganhou");
+            expect({ vitorias: j1.vitorias, derrotas: j1.derrotas, empates: j1.empates })
+                .toEqual({ vitorias: 1, derrotas: 0, empates: 0 });
+            expect({ vitorias: j2.vitorias, derrotas: j2.derrotas, empates: j2.empates })
+                .toEqual({ vitorias: 0, derrotas: 1, empates: 0 });
+        });
+        it("vitória do segundo jogador.", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.4); // O
+
+            partida.definirJogadores(j1, j2);
+            partida.iniciar();
+            const rodada1 = jogarTodas(partida, coordenadasParaJogoGanhoSegundoJogador);
+            const rodada2 = jogarTodas(partida, coordenadasParaEmpate);
+            const rodada3 = jogarTodas(partida, coordenadasParaEmpate);
+            expect(rodada1).toBe("ganhou");
+            expect(rodada2).toBe("empatou");
+            expect(rodada3).toBe("empatou");
+            expect({ vitorias: j1.vitorias, derrotas: j1.derrotas, empates: j1.empates })
+                .toEqual({ vitorias: 0, derrotas: 1, empates: 0 });
+            expect({ vitorias: j2.vitorias, derrotas: j2.derrotas, empates: j2.empates })
+                .toEqual({ vitorias: 1, derrotas: 0, empates: 0 });
+        });
+        it("empate dos jogadores.", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.4); // O
+
+            partida.definirJogadores(j1, j2);
+            partida.iniciar();
+            const rodada1 = jogarTodas(partida, coordenadasParaEmpate);
+            const rodada2 = jogarTodas(partida, coordenadasParaEmpate);
+            const rodada3 = jogarTodas(partida, coordenadasParaEmpate);
+            expect(rodada1).toBe("empatou");
+            expect(rodada2).toBe("empatou");
+            expect(rodada3).toBe("empatou");
+            expect({ vitorias: j1.vitorias, derrotas: j1.derrotas, empates: j1.empates })
+                .toEqual({ vitorias: 0, derrotas: 0, empates: 1 });
+            expect({ vitorias: j2.vitorias, derrotas: j2.derrotas, empates: j2.empates })
+                .toEqual({ vitorias: 0, derrotas: 0, empates: 1 });
+        });
+        it("empate dos jogadores mesmo cada um ganhando uma rodada.", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.4); // O
+
+            partida.definirJogadores(j1, j2);
+            partida.iniciar();
+            const rodada1 = jogarTodas(partida, coordenadasParaJogoGanhoSegundoJogador);
+            const rodada2 = jogarTodas(partida, coordenadasParaJogoGanhoSegundoJogador);
+            const rodada3 = jogarTodas(partida, coordenadasParaEmpate);
+            expect(rodada1).toBe("ganhou");
+            expect(rodada2).toBe("ganhou");
+            expect(rodada3).toBe("empatou");
+            expect({ vitorias: j1.vitorias, derrotas: j1.derrotas, empates: j1.empates })
+                .toEqual({ vitorias: 0, derrotas: 0, empates: 1 });
+            expect({ vitorias: j2.vitorias, derrotas: j2.derrotas, empates: j2.empates })
+                .toEqual({ vitorias: 0, derrotas: 0, empates: 1 });
+        });
+        it("jogadores acumulam o placar entre partidas consecutivas.", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.4); // O
+
+            partida.definirJogadores(j1, j2);
+            partida.iniciar();
+            const rodada1 = jogarTodas(partida, coordenadasParaEmpate);
+            const rodada2 = jogarTodas(partida, coordenadasParaEmpate);
+            const rodada3 = jogarTodas(partida, coordenadasParaEmpate);
+
+            partida2.definirJogadores(j1, j2);
+            partida2.iniciar();
+            const rodada4 = jogarTodas(partida2, coordenadasParaJogoGanhoSegundoJogador);
+            const rodada5 = jogarTodas(partida2, coordenadasParaEmpate);
+            const rodada6 = jogarTodas(partida2, coordenadasParaEmpate);
+            
+            const partidaFinal = new Partida(3);
+            partidaFinal.definirJogadores(j1, j2);
+            partidaFinal.iniciar();
+            const rodada7 = jogarTodas(partidaFinal, coordenadasParaJogoGanhoSegundoJogador);
+            const rodada8 = jogarTodas(partidaFinal, coordenadasParaJogoGanhoSegundoJogador);
+            const rodada9 = jogarTodas(partidaFinal, coordenadasParaJogoGanhoUltimaJogada);
+            
+            expect(rodada1).toBe("empatou");
+            expect(rodada2).toBe("empatou");
+            expect(rodada3).toBe("empatou");
+            expect(rodada4).toBe("ganhou");
+            expect(rodada5).toBe("empatou");
+            expect(rodada6).toBe("empatou");
+            expect(rodada7).toBe("ganhou");
+            expect(rodada8).toBe("ganhou");
+            expect(rodada9).toBe("ganhou");
+            expect({ vitorias: j1.vitorias, derrotas: j1.derrotas, empates: j1.empates })
+                .toEqual({ vitorias: 1, derrotas: 1, empates: 1 });
+            expect({ vitorias: j2.vitorias, derrotas: j2.derrotas, empates: j2.empates })
+                .toEqual({ vitorias: 1, derrotas: 1, empates: 1 });
+        });
+    });
 });
