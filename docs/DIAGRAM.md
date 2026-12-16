@@ -54,17 +54,28 @@ classDiagram
 
         +Partida(rodadas: number)
         +get rodadas() number
-        +get rodadasJogadas() Tabuleiro[]
-        +get tabuleiroAtual() Tabuleiro | null
+        +get rodadasJogadas() readonly TabuleiroPublico[]
+        +get tabuleiroAtual() TabuleiroPublico | null
         +get jogador1() Jogador | null
         +get jogador2() Jogador | null
+        -get jogadoresDefinidos() boolean
 
+        -mensagemJogadoresJogando(j1: Jogador, j2: Jogador) string
         -definirRodadas(rodadas: number) void
         +definirJogadores(j1: Jogador, j2: Jogador) void
         +iniciar() void
-        +criarRodada() void
-        +processarResultado() void
+        -criarRodada() void
+        +jogada(coordenada: Coordenada) RetornoJogada
+        -processarResultado() void
         -calcularResultadoFinal() void
+    }
+
+    class TabuleiroPublico {
+        <<interface>>
+        +readonly Array~Array~Simbolo | null~~ casas
+        +readonly RetornoJogada resultado
+        +readonly Simbolo simboloAtual
+        +readonly Simbolo | null simboloVencedor
     }
 
     class Coordenada {
@@ -91,8 +102,14 @@ classDiagram
     Jogador "0..2" --> "0..1" Partida : partidaAtual
     Partida "1" *-- "0..*" Tabuleiro : historico
     Partida "1" *-- "0..1" Tabuleiro : tabuleiroAtual
+    TabuleiroPublico <|.. Tabuleiro : realiza
+    Partida ..> TabuleiroPublico : expõe
+    Partida ..> Coordenada : recebe
+    Partida ..> RetornoJogada : retorna
     Tabuleiro ..> Coordenada : recebe
     Tabuleiro ..> RetornoJogada : retorna
     Tabuleiro ..> Simbolo : usa
     Jogador ..> Simbolo : usa
+    TabuleiroPublico ..> Simbolo : usa
+    TabuleiroPublico ..> RetornoJogada : usa
 ```
