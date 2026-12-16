@@ -49,16 +49,18 @@ classDiagram
         -number rodadas
         -Tabuleiro[] rodadasJogadas
         -Tabuleiro | null tabuleiroAtual
-        -Jogador jogador1
-        -Jogador jogador2
+        -Jogador | null jogador1
+        -Jogador | null jogador2
 
-        +Partida(rodadas: number, j1: Jogador, j2: Jogador)
+        +Partida(rodadas: number)
         +get rodadas() number
         +get rodadasJogadas() Tabuleiro[]
         +get tabuleiroAtual() Tabuleiro | null
-        +get jogador1() Jogador
-        +get jogador2() Jogador
+        +get jogador1() Jogador | null
+        +get jogador2() Jogador | null
 
+        -definirRodadas(rodadas: number) void
+        +definirJogadores(j1: Jogador, j2: Jogador) void
         +iniciar() void
         +criarRodada() void
         +processarResultado() void

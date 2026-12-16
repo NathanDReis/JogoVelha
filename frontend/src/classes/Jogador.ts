@@ -2,7 +2,7 @@ import type { Partida } from ".";
 import { type Simbolo } from "../types";
 
 export class Jogador {
-    private _nome: string;
+    private _nome!: string;
     private _simbolo: Simbolo | null;
     private _derrotas: number;
     private _vitorias: number;
@@ -11,7 +11,7 @@ export class Jogador {
 
     constructor(nome: string) {
         this._partidaAtual = null;
-        this._nome = nome;
+        this.definirNome(nome);
         this._simbolo = null;
         this._derrotas = 0;
         this._vitorias = 0;
@@ -39,7 +39,7 @@ export class Jogador {
 
     public entrarEmPartida(partida: Partida): void {
         if (this.jogando) {
-            throw new Error(`${this.nome} já está jogando.`);
+            throw new Error(`${this._nome} já está jogando.`);
         }
 
         this._partidaAtual = partida;
@@ -50,7 +50,7 @@ export class Jogador {
         }
 
         if (this._partidaAtual !== partida) {
-            throw new Error(`${this.nome} já está jogando em outra partida.`);
+            throw new Error(`${this._nome} não está nesta partida.`);
         }
 
         this._partidaAtual = null;
@@ -67,7 +67,11 @@ export class Jogador {
             throw new Error("Aguarde a partida acabar para trocar o nome.");
         }
 
-        this._nome = nome;
+        if (nome.trim().length === 0) {
+            throw new Error("Nome vazio. Não foi possível ler o nome.");
+        }
+
+        this._nome = nome.trim();
     }
     public addDerrota(): void {
         if (!this.jogando) {
