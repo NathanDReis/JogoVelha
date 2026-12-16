@@ -37,7 +37,7 @@ describe("Tabuleiro", () => {
         
         it("o sorteio está funcionando", () => {
             const simbolosUnicos = new Set<Simbolo>();
-            for(let i=0; i < 1000; i++) {
+            for (let i=0; i < 1000; i++) {
                 const tabuleiro = new Tabuleiro(null);
                 simbolosUnicos.add(tabuleiro.simboloInicial);
             }
