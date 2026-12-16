@@ -15,7 +15,7 @@ export class Tabuleiro {
             [null, null, null]
         ];
         this._resultado = "continuar";
-        this._simboloInicial = simboloInicial ?? (Math.random() < 0.5 ? "O" : "X");
+        this._simboloInicial = simboloInicial ?? (Math.random() < 0.5 ? "X" : "O");
         this._simboloAtual = this._simboloInicial;
         this._simboloVencedor = null;
         this._jogadas = 0;
