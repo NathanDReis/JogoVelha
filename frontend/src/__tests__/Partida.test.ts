@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Jogador, Partida } from "../classes";
+import { coordenadasParaEmpate, coordenadasParaJogoGanhoSegundoJogador, coordenadasParaJogoGanhoUltimaJogada, jogarTodas } from "./helpers";
 
 // Todo teste segue o padrão AAA
 // ----------------------------------------------
@@ -25,6 +26,18 @@ describe("Partida", () => {
     it("começa com o número de rodadas definido.", () => {
         const rodadas = partida.rodadas;
         expect(rodadas).toBe(3);
+    });
+    it("não aceita rodadas negativas.", () => {
+        const p = () => new Partida(-1);
+        expect(p).toThrow("A partida deve ter pelo menos 1 rodada.");
+    });
+    it("não aceita zero rodadas.", () => {
+        const p = () => new Partida(0);
+        expect(p).toThrow("A partida deve ter pelo menos 1 rodada.");
+    });
+    it("só aceita rodadas inteiras.", () => {
+        const p = () => new Partida(1.5);
+        expect(p).toThrow("O número de rodadas deve ser um inteiro.");
     });
     it("começa com lista de rodadas jogadas vazia.", () => {
         const rodadasJogadas = partida.rodadasJogadas;
@@ -122,6 +135,119 @@ describe("Partida", () => {
                 partida.definirJogadores(j1, j2);
                 const espiao = vi.spyOn(Math, "random");
                 partida.iniciar();
+                expect(espiao).toHaveBeenCalledTimes(1);
+            });
+        });
+    });
+
+    describe("Jogada", () => {
+        it("jogadas só durante a partida.", () => {
+            partida.definirJogadores(j1, j2);
+            expect(() =>
+                partida.jogada({ linha: 0, coluna: 0 })
+            ).toThrow("A partida não está em andamento.");
+        });
+
+        describe("Resultado da Rodada", () => {
+            it("após vencer a rodada foi para o histórico e a partida terminou.", () => {
+                const pUmaRodada = new Partida(1);
+                pUmaRodada.definirJogadores(j1, j2);
+                pUmaRodada.iniciar();
+                jogarTodas(pUmaRodada, coordenadasParaJogoGanhoUltimaJogada);
+                const rodadasJogadas = pUmaRodada.rodadasJogadas;
+                const tabuleiroAtual = pUmaRodada.tabuleiroAtual;
+                expect(rodadasJogadas).toHaveLength(1);
+                expect(tabuleiroAtual).toBeNull();
+            });
+            it("após empatar a rodada foi para o histórico e a partida terminou.", () => {
+                const pUmaRodada = new Partida(1);
+                pUmaRodada.definirJogadores(j1, j2);
+                pUmaRodada.iniciar();
+                jogarTodas(pUmaRodada, coordenadasParaEmpate);
+                const rodadasJogadas = pUmaRodada.rodadasJogadas;
+                const tabuleiroAtual = pUmaRodada.tabuleiroAtual;
+                expect(rodadasJogadas).toHaveLength(1);
+                expect(tabuleiroAtual).toBeNull();
+            });
+            it("sem vitória ou empate a rodada não foi para o histórico e a partida não terminou.", () => {
+                partida.definirJogadores(j1, j2);
+                partida.iniciar();
+                const retorno = partida.jogada({ linha: 0, coluna: 0 });
+                const rodadasJogadas = partida.rodadasJogadas;
+                const tabuleiroAtual = partida.tabuleiroAtual;
+                expect(retorno).toBe("continuar");
+                expect(rodadasJogadas).toHaveLength(0);
+                expect(tabuleiroAtual).not.toBeNull();
+            });
+            it("após vitória numa rodada, um tabuleiro novo e vazio é criado.", () => {
+                partida.definirJogadores(j1, j2);
+                partida.iniciar();
+                jogarTodas(partida, coordenadasParaJogoGanhoUltimaJogada);
+                const rodadasJogadas = partida.rodadasJogadas;
+                const tabuleiroAtual = partida.tabuleiroAtual;
+                const casas = tabuleiroAtual?.casas;
+                expect(rodadasJogadas).toHaveLength(1);
+                expect(tabuleiroAtual).not.toBeNull();
+                expect(casas?.flat().every(c => c === null)).toBe(true);
+            });
+        });
+        
+        describe("Próxima Rodada", () => {
+            afterEach(() => {
+                vi.restoreAllMocks();
+            });
+
+            it("o vencedor inicia o jogo e o primeiro jogador venceu.", () => {
+                vi.spyOn(Math, "random").mockReturnValue(0.4); // O
+    
+                partida.definirJogadores(j1, j2);
+                partida.iniciar();
+                const inicioRodada1 = partida.tabuleiroAtual?.simboloAtual;
+                jogarTodas(partida, coordenadasParaJogoGanhoUltimaJogada);
+                const inicioRodada2 = partida.tabuleiroAtual?.simboloAtual;
+                expect(inicioRodada1).toBe("O");
+                expect(inicioRodada2).toBe("O");
+            });
+            it("o vencedor inicia o jogo e o segundo jogador venceu.", () => {
+                vi.spyOn(Math, "random").mockReturnValue(0.4); // O
+    
+                partida.definirJogadores(j1, j2);
+                partida.iniciar();
+                const inicioRodada1 = partida.tabuleiroAtual?.simboloAtual;
+                jogarTodas(partida, coordenadasParaJogoGanhoSegundoJogador);
+                const inicioRodada2 = partida.tabuleiroAtual?.simboloAtual;
+                expect(inicioRodada1).toBe("O");
+                expect(inicioRodada2).toBe("X");
+            });
+            it("empate troca e o primeiro jogador iniciou.", () => {
+                vi.spyOn(Math, "random").mockReturnValue(0.4); // O
+    
+                partida.definirJogadores(j1, j2);
+                partida.iniciar();
+                const inicioRodada1 = partida.tabuleiroAtual?.simboloAtual;
+                jogarTodas(partida, coordenadasParaEmpate);
+                const inicioRodada2 = partida.tabuleiroAtual?.simboloAtual;
+                expect(inicioRodada1).toBe("O");
+                expect(inicioRodada2).toBe("X");
+            });
+            it("empate troca e o segundo jogador iniciou.", () => {
+                vi.spyOn(Math, "random").mockReturnValue(0.5); // X
+    
+                partida.definirJogadores(j1, j2);
+                partida.iniciar();
+                const inicioRodada1 = partida.tabuleiroAtual?.simboloAtual;
+                jogarTodas(partida, coordenadasParaEmpate);
+                const inicioRodada2 = partida.tabuleiroAtual?.simboloAtual;
+                expect(inicioRodada1).toBe("X");
+                expect(inicioRodada2).toBe("O");
+            });
+            it("segunda rodada não deve ser sorteada.", () => {
+                const espiao = vi.spyOn(Math, "random");
+                partida.definirJogadores(j1, j2);
+                partida.iniciar();
+                jogarTodas(partida, coordenadasParaEmpate);
+                jogarTodas(partida, coordenadasParaEmpate);
+                jogarTodas(partida, coordenadasParaEmpate);
                 expect(espiao).toHaveBeenCalledTimes(1);
             });
         });
