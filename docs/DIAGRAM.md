@@ -2,7 +2,6 @@
 classDiagram
     class Jogador {
         -string nome
-        -Simbolo | null simbolo
         -number derrotas
         -number vitorias
         -number empates
@@ -10,7 +9,6 @@ classDiagram
 
         +Jogador(nome: string)
         +get nome() string
-        +get simbolo() Simbolo | null
         +get derrotas() number
         +get vitorias() number
         +get empates() number
@@ -18,7 +16,6 @@ classDiagram
 
         +entrarEmPartida(partida: Partida) void
         +sairDaPartida(partida: Partida) void
-        +definirSimbolo(simbolo: Simbolo) void
         +definirNome(nome: string) void
         +addDerrota() void
         +addVitoria() void
@@ -59,13 +56,17 @@ classDiagram
         +get jogador1() Jogador | null
         +get jogador2() Jogador | null
         -get jogadoresDefinidos() boolean
+        +get placar() Placar
+        +get finalizada() boolean
 
-        -mensagemJogadoresJogando(j1: Jogador, j2: Jogador) string
-        -definirRodadas(rodadas: number) void
+        +jogadorDoSimbolo(simbolo: Simbolo) Jogador
+        +simboloDoJogador(jogador: Jogador) Simbolo
         +definirJogadores(j1: Jogador, j2: Jogador) void
         +iniciar() void
-        -criarRodada() void
         +jogada(coordenada: Coordenada) RetornoJogada
+        -mensagemJogadoresJogando(j1: Jogador, j2: Jogador) string
+        -definirRodadas(rodadas: number) void
+        -criarRodada() void
         -processarResultado() void
         -calcularResultadoFinal() void
     }
@@ -92,6 +93,13 @@ classDiagram
         empatou
     }
 
+    class Placar {
+        <<type>>
+        number jogador1
+        number jogador2
+        number empates
+    }
+
     class Simbolo {
         <<type>>
         O
@@ -109,7 +117,8 @@ classDiagram
     Tabuleiro ..> Coordenada : recebe
     Tabuleiro ..> RetornoJogada : retorna
     Tabuleiro ..> Simbolo : usa
-    Jogador ..> Simbolo : usa
+    Partida ..> Placar : retorna
+    Partida ..> Simbolo : O = jogador1, X = jogador2
     TabuleiroPublico ..> Simbolo : usa
     TabuleiroPublico ..> RetornoJogada : usa
 ```
