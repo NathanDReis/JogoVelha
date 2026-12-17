@@ -79,6 +79,15 @@ describe("Partida", () => {
                 partida2.definirJogadores(j2, j3)
             ).toThrow("Sandy já está jogando em outra partida");
         });
+        it("ao final do jogo os símbolos dos jogadores são anulados.", () => {
+            partida.definirJogadores(j1, j2);
+            partida.iniciar();
+            jogarTodas(partida, coordenadasParaEmpate);
+            jogarTodas(partida, coordenadasParaEmpate);
+            jogarTodas(partida, coordenadasParaEmpate);
+            expect(j1.simbolo).toBeNull();
+            expect(j2.simbolo).toBeNull();
+        });
     });
 
     describe("Iniciar", () => {
