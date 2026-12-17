@@ -1,0 +1,457 @@
+:root {
+    color-scheme: dark;
+
+    --fundo: #0e1020;
+    --superficie: #181b2e;
+    --superficie-2: #21253d;
+    --borda: #2e3354;
+    --texto: #eceefb;
+    --texto-suave: #9ba1c6;
+    --o: #ff7a93;
+    --x: #45d3c4;
+    --raio: 16px;
+
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.4;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    justify-items: center;
+    color: var(--texto);
+    background:
+        radial-gradient(circle at 15% 0%, #262b52 0%, transparent 45%),
+        radial-gradient(circle at 100% 100%, #17323a 0%, transparent 40%),
+        var(--fundo);
+}
+
+.app {
+    width: min(100% - 2rem, 440px);
+    padding: 2rem 0 3rem;
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+}
+
+/* ---------- Cabeçalho ---------- */
+
+.cabecalho h1 {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: clamp(1.7rem, 6vw, 2.2rem);
+    letter-spacing: -0.02em;
+}
+
+.marca {
+    font-weight: 900;
+}
+
+.marca-o {
+    color: var(--o);
+}
+
+.marca-x {
+    color: var(--x);
+}
+
+/* ---------- Elementos comuns ---------- */
+
+.tela {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.cartao {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
+}
+
+h2 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.rotulo {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}
+
+.botao {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    padding: 0.85rem 1.2rem;
+    font: inherit;
+    font-weight: 700;
+    color: #0e1020;
+    background: linear-gradient(135deg, var(--x), #8be3b8);
+    cursor: pointer;
+    transition: transform 0.15s, filter 0.15s;
+}
+
+.botao:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.botao:active {
+    transform: none;
+}
+
+.botao.secundario {
+    color: var(--texto);
+    background: var(--superficie-2);
+    border: 1px solid var(--borda);
+}
+
+:focus-visible {
+    outline: 2px solid var(--x);
+    outline-offset: 2px;
+}
+
+/* ---------- Configuração ---------- */
+
+.campo {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.campo input[type="text"] {
+    padding: 0.75rem 0.9rem;
+    font: inherit;
+    color: inherit;
+    background: var(--superficie-2);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+}
+
+.campo input[type="text"]::placeholder {
+    color: var(--texto-suave);
+    opacity: 0.7;
+}
+
+.campo legend {
+    padding: 0;
+    margin-bottom: 0.45rem;
+}
+
+.opcoes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+}
+
+.opcao input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.opcao span {
+    display: block;
+    padding: 0.65rem;
+    text-align: center;
+    font-weight: 700;
+    background: var(--superficie-2);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.opcao input:checked + span {
+    border-color: var(--x);
+    background: color-mix(in srgb, var(--x) 18%, var(--superficie-2));
+}
+
+.opcao input:focus-visible + span {
+    outline: 2px solid var(--x);
+    outline-offset: 2px;
+}
+
+.erro {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--o);
+}
+
+.erro:empty {
+    display: none;
+}
+
+/* ---------- Placar ---------- */
+
+.placar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.6rem;
+}
+
+.jogador {
+    --cor: var(--o);
+    min-width: 0;
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    padding: 0.75rem;
+    text-align: center;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.jogador[data-simbolo="X"] {
+    --cor: var(--x);
+}
+
+.jogador .simbolo {
+    font-size: 1.4rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--cor);
+}
+
+.jogador .nome {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+}
+
+.jogador.ativo {
+    border-color: var(--cor);
+    box-shadow: 0 0 0 1px var(--cor), 0 12px 30px -12px var(--cor);
+    transform: translateY(-2px);
+}
+
+.jogador.ativo .nome {
+    color: var(--texto);
+}
+
+.pontos {
+    font-size: 1.6rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.empates {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    padding: 0 0.3rem;
+    color: var(--texto-suave);
+}
+
+/* ---------- Tabuleiro ---------- */
+
+.rodada {
+    margin: 0;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}
+
+.tabuleiro {
+    width: 100%;
+    max-width: 380px;
+    aspect-ratio: 1;
+    justify-self: center;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.casa {
+    appearance: none;
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font: 900 clamp(2.5rem, 14vw, 4.2rem) / 1 system-ui, sans-serif;
+    color: var(--texto);
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s, opacity 0.2s;
+}
+
+.casa:disabled {
+    cursor: default;
+}
+
+.casa:not(:disabled):hover {
+    background: var(--superficie-2);
+    transform: translateY(-2px);
+}
+
+/* Prévia do símbolo da vez ao passar o mouse */
+.tabuleiro[data-vez="O"] .casa:not(:disabled):hover::after {
+    content: "O";
+    color: var(--o);
+    opacity: 0.3;
+}
+
+.tabuleiro[data-vez="X"] .casa:not(:disabled):hover::after {
+    content: "X";
+    color: var(--x);
+    opacity: 0.3;
+}
+
+.casa[data-simbolo="O"] {
+    color: var(--o);
+    text-shadow: 0 0 24px color-mix(in srgb, var(--o) 45%, transparent);
+    animation: surgir 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+.casa[data-simbolo="X"] {
+    color: var(--x);
+    text-shadow: 0 0 24px color-mix(in srgb, var(--x) 45%, transparent);
+    animation: surgir 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+.tabuleiro.encerrado .casa[data-simbolo=""] {
+    opacity: 0.45;
+}
+
+@keyframes surgir {
+    from {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.status {
+    margin: 0;
+    min-height: 1.5em;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.status[data-simbolo="O"] {
+    color: var(--o);
+}
+
+.status[data-simbolo="X"] {
+    color: var(--x);
+}
+
+#botao-continuar {
+    justify-self: center;
+    min-width: 200px;
+}
+
+/* ---------- Resultado ---------- */
+
+.resultado {
+    text-align: center;
+}
+
+.resultado h2 {
+    font-size: 1.6rem;
+}
+
+.placar-final {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.empates-final {
+    margin: -0.6rem 0 0;
+    color: var(--texto-suave);
+}
+
+.historico {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.historico caption {
+    padding-bottom: 0.4rem;
+    text-align: left;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}
+
+.historico th,
+.historico td {
+    padding: 0.55rem 0.4rem;
+    text-align: center;
+    border-bottom: 1px solid var(--borda);
+}
+
+.historico th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--texto-suave);
+}
+
+.historico th:first-child,
+.historico td:first-child {
+    text-align: left;
+}
+
+.acoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+}
+
+.dica {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--texto-suave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

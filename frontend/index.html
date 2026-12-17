@@ -3,10 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
     <title>Jogo da Velha</title>
     <script type="module" src="/src/main.ts"></script>
 </head>
 <body>
-    
+    <main class="app">
+        <header class="cabecalho">
+            <h1>
+                <span class="marca marca-o" aria-hidden="true">O</span>
+                Jogo da Velha
+                <span class="marca marca-x" aria-hidden="true">X</span>
+            </h1>
+        </header>
+
+        <!-- Tela 1: configuração da partida -->
+        <section id="tela-configuracao" class="tela" aria-labelledby="titulo-configuracao">
+            <form id="form-configuracao" class="cartao" novalidate>
+                <h2 id="titulo-configuracao">Nova partida</h2>
+
+                <label class="campo">
+                    <span class="rotulo">Jogador 1</span>
+                    <input type="text" name="nome1" maxlength="20" autocomplete="off" placeholder="Nome do jogador 1">
+                </label>
+
+                <label class="campo">
+                    <span class="rotulo">Jogador 2</span>
+                    <input type="text" name="nome2" maxlength="20" autocomplete="off" placeholder="Nome do jogador 2">
+                </label>
+
+                <fieldset class="campo">
+                    <legend class="rotulo">Rodadas</legend>
+                    <div class="opcoes">
+                        <label class="opcao">
+                            <input type="radio" name="rodadas" value="1">
+                            <span>1</span>
+                        </label>
+                        <label class="opcao">
+                            <input type="radio" name="rodadas" value="3" checked>
+                            <span>3</span>
+                        </label>
+                        <label class="opcao">
+                            <input type="radio" name="rodadas" value="5">
+                            <span>5</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <p id="erro-configuracao" class="erro" role="alert"></p>
+
+                <button type="submit" class="botao">Começar</button>
+            </form>
+        </section>
+
+        <!-- Tela 2: jogo em andamento -->
+        <section id="tela-jogo" class="tela" aria-label="Partida em andamento" hidden>
+            <div class="placar">
+                <div id="cartao-o" class="jogador" data-simbolo="O">
+                    <span class="simbolo" aria-hidden="true">O</span>
+                    <span id="nome-o" class="nome"></span>
+                    <span id="pontos-o" class="pontos"></span>
+                </div>
+                <div class="empates">
+                    <span class="rotulo">Empates</span>
+                    <span id="empates" class="pontos"></span>
+                </div>
+                <div id="cartao-x" class="jogador" data-simbolo="X">
+                    <span class="simbolo" aria-hidden="true">X</span>
+                    <span id="nome-x" class="nome"></span>
+                    <span id="pontos-x" class="pontos"></span>
+                </div>
+            </div>
+
+            <p id="rodada" class="rodada"></p>
+
+            <div id="tabuleiro" class="tabuleiro" role="group" aria-label="Tabuleiro"></div>
+
+            <p id="status" class="status" aria-live="polite"></p>
+
+            <button id="botao-continuar" type="button" class="botao" hidden>Próxima rodada</button>
+        </section>
+
+        <!-- Tela 3: resultado da partida -->
+        <section id="tela-resultado" class="tela" aria-labelledby="titulo-resultado" hidden>
+            <div class="cartao resultado">
+                <p class="rotulo">Fim da partida</p>
+                <h2 id="titulo-resultado"></h2>
+                <p id="placar-final" class="placar-final"></p>
+                <p id="empates-final" class="empates-final"></p>
+
+                <table class="historico">
+                    <caption>Histórico</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Jogador</th>
+                            <th scope="col" title="Vitórias">V</th>
+                            <th scope="col" title="Empates">E</th>
+                            <th scope="col" title="Derrotas">D</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historico"></tbody>
+                </table>
+
+                <div class="acoes">
+                    <button id="botao-jogar-novamente" type="button" class="botao">Jogar de novo</button>
+                    <button id="botao-novos-jogadores" type="button" class="botao secundario">Novos jogadores</button>
+                </div>
+                <p class="dica">Ao jogar de novo, os símbolos se invertem.</p>
+            </div>
+        </section>
+    </main>
 </body>
 </html>
