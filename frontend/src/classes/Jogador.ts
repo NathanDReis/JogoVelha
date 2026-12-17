@@ -54,6 +54,7 @@ export class Jogador {
         }
 
         this._partidaAtual = null;
+        this._simbolo = null;
     }
     public definirSimbolo(simbolo: Simbolo): void {
         if (this.jogando) {
