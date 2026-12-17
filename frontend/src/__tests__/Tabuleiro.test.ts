@@ -1,5 +1,7 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { Tabuleiro } from "../classes";
+import { coordenadasParaEmpate, coordenadasParaJogoGanhoUltimaJogada, jogarTodas } from "./helpers";
+import type { Simbolo } from "../types";
 
 // Todo teste segue o padrão AAA
 // ----------------------------------------------
@@ -13,217 +15,235 @@ describe("Tabuleiro", () => {
         const casas = tabuleiro.casas; // Act
         expect(casas.flat().every(c => c === null)).toBe(true); // Assert
     });
-    it("atribui o simbolo inicial e atual corretamente", () => {
+    it("atribui o símbolo inicial e atual corretamente", () => {
         const tabuleiro = new Tabuleiro("O");
         const inicial = tabuleiro.simboloInicial;
         const atual = tabuleiro.simboloAtual;
-        expect(inicial === "O" && atual === "O").toBe(true);
+        expect(inicial).toBe("O");
+        expect(atual).toBe("O");
     });
-});
-
-describe("Jogada", () => {
-    it("jogada valida retorna continuar", () => {
+    it("alterar o array retornado por casas não altera o tabuleiro", () => {
         const tabuleiro = new Tabuleiro("X");
-        const retorno = tabuleiro.jogada({
-            linha: 2,
-            coluna: 0
+        const casas = tabuleiro.casas;
+        casas[0]![0] = "O";
+        const casasAtuais = tabuleiro.casas;
+        expect(casasAtuais.flat().every(c => c === null)).toBe(true);
+    });
+    
+    describe("Símbolo inicial aleatório", () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
         });
         
-        expect(retorno).toBe("continuar");
+        it("o sorteio está funcionando", () => {
+            const simbolosUnicos = new Set<Simbolo>();
+            for (let i=0; i < 1000; i++) {
+                const tabuleiro = new Tabuleiro(null);
+                simbolosUnicos.add(tabuleiro.simboloInicial);
+            }
+            const simbolos = [...simbolosUnicos];
+            expect(simbolos).toHaveLength(2);
+            expect(simbolos).toContain("O");
+            expect(simbolos).toContain("X");
+        });
+        it("random abaixo de 0.5 sorteia O", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.4);
+            const tabuleiro = new Tabuleiro(null);
+            const simbolo = tabuleiro.simboloInicial;
+            expect(simbolo).toBe("O");
+        });
+        it("random igual a 0.5 sorteia X", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.5);
+            const tabuleiro = new Tabuleiro(null);
+            const simbolo = tabuleiro.simboloInicial;
+            expect(simbolo).toBe("X");
+        });
+        it("random acima de 0.5 sorteia X", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.7);
+            const tabuleiro = new Tabuleiro(null);
+            const simbolo = tabuleiro.simboloInicial;
+            expect(simbolo).toBe("X");
+        });
+        it("random deve rodar uma única vez", () => {
+            const espiao = vi.spyOn(Math, "random");
+            new Tabuleiro(null);
+            expect(espiao).toHaveBeenCalledTimes(1);
+        });
+        it("random não deve rodar se passar o símbolo inicial", () => {
+            const espiao = vi.spyOn(Math, "random");
+            new Tabuleiro("X");
+            expect(espiao).not.toHaveBeenCalled();
+        });
     });
-    it("jogada valida troca de simbolo", () => {
-        const tabuleiro = new Tabuleiro("X");
-        tabuleiro.jogada({
-            linha: 2,
-            coluna: 0
-        });
-        const simbolo = tabuleiro.simboloAtual;
-        expect(simbolo).toBe("O");
-    });
-    it("jogada em casa ocupada retorna casa-ocupada", () => {
-        const tabuleiro = new Tabuleiro("O");
-        // Jogada 1
-        tabuleiro.jogada({
-            linha: 2,
-            coluna: 0
-        });
-        // Jogada 2
-        const retorno = tabuleiro.jogada({
-            linha: 2,
-            coluna: 0
-        });
-        expect(retorno).toBe("casa-ocupada");
-    });
-    it("jogada em casa ocupada manten o turno", () => {
-        const tabuleiro = new Tabuleiro("O");
-        // Jogada 1 O
-        tabuleiro.jogada({
-            linha: 2,
-            coluna: 0
-        });
-        // Jogada 2 X
-        tabuleiro.jogada({
-            linha: 2,
-            coluna: 0
-        });
-        const simbolo = tabuleiro.simboloAtual;
-        expect(simbolo).toBe("X");
-    });
-    it("jogada com a coordenada errada com coluna negativa", () => {
-        const tabuleiro = new Tabuleiro("O");
-        expect(
-            () => 
+    
+    describe("Jogada", () => {
+        describe("Válida", () => {
+            it("jogada válida retorna continuar", () => {
+                const tabuleiro = new Tabuleiro("X");
+                const retorno = tabuleiro.jogada({
+                    linha: 2,
+                    coluna: 0
+                });
+                
+                expect(retorno).toBe("continuar");
+            });
+            it("jogada válida troca de símbolo", () => {
+                const tabuleiro = new Tabuleiro("X");
                 tabuleiro.jogada({
                     linha: 2,
-                    coluna: -1
-                })
-        ).toThrow("Coordenada fora do tabuleiro.");
-    });
-    it("jogada com a coordenada errada com coluna quebrada", () => {
-        const tabuleiro = new Tabuleiro("O");
-        expect(
-            () => 
-                tabuleiro.jogada({
-                    linha: 0,
-                    coluna: 1.5
-                })
-        ).toThrow("Coordenada fora do tabuleiro.");
-    });
-    it("jogada com a coordenada errada com linha acima de 2", () => {
-        const tabuleiro = new Tabuleiro("O");
-        expect(
-            () => 
-                tabuleiro.jogada({
-                    linha: 3,
-                    coluna: 2
-                })
-        ).toThrow("Coordenada fora do tabuleiro.");
-    });
-});
+                    coluna: 0
+                });
+                const simbolo = tabuleiro.simboloAtual;
+                expect(simbolo).toBe("O");
+            });
+        });
 
-describe("Vitoria", () => {
-    it("vitoria retorna ganhou", () => {
-        const tabuleiro = new Tabuleiro("O");
-        tabuleiro.jogada({
-            linha: 0,
-            coluna: 0
-        }); // O
-        tabuleiro.jogada({
-            linha: 1,
-            coluna: 0
-        }); // X
-        tabuleiro.jogada({
-            linha: 0,
-            coluna: 1
-        }); // O
-        tabuleiro.jogada({
-            linha: 2,
-            coluna: 0
-        }); // X
-        const retorno = tabuleiro.jogada({
-            linha: 0,
-            coluna: 2
-        }); // O
-        expect(retorno).toBe("ganhou");
+        describe("Casa ocupada", () => {
+            it("jogada em casa ocupada retorna casa-ocupada", () => {
+                const tabuleiro = new Tabuleiro("O");
+                const retorno = jogarTodas(tabuleiro, [
+                    { linha: 2, coluna: 0 },
+                    { linha: 2, coluna: 0 },
+                ]);
+                expect(retorno).toBe("casa-ocupada");
+            });
+            it("jogada em casa ocupada mantém o turno", () => {
+                const tabuleiro = new Tabuleiro("O");
+                jogarTodas(tabuleiro, [
+                    { linha: 2, coluna: 0 },
+                    { linha: 2, coluna: 0 },
+                ]);
+                const simbolo = tabuleiro.simboloAtual;
+                expect(simbolo).toBe("X");
+            });
+        });
+
+        describe("Coordenada", () => {
+            it("jogada com coluna negativa", () => {
+                const tabuleiro = new Tabuleiro("O");
+                expect(() => 
+                    tabuleiro.jogada({ linha: 0, coluna: -1 })
+                ).toThrow("Coordenada fora do tabuleiro.");
+            });
+            it("jogada com coluna em decimal", () => {
+                const tabuleiro = new Tabuleiro("O");
+                expect(() => 
+                    tabuleiro.jogada({ linha: 0, coluna: 1.5 })
+                ).toThrow("Coordenada fora do tabuleiro.");
+            });
+            it("jogada com coluna acima de 2", () => {
+                const tabuleiro = new Tabuleiro("O");
+                expect(() => 
+                    tabuleiro.jogada({ linha: 0, coluna: 3 })
+                ).toThrow("Coordenada fora do tabuleiro.");
+            });
+            it("jogada com linha acima de 2", () => {
+                const tabuleiro = new Tabuleiro("O");
+                expect(() => 
+                    tabuleiro.jogada({ linha: 3, coluna: 0 })
+                ).toThrow("Coordenada fora do tabuleiro.");
+            });
+            it("jogada com linha negativa", () => {
+                const tabuleiro = new Tabuleiro("O");
+                expect(() => 
+                    tabuleiro.jogada({ linha: -1, coluna: 0 })
+                ).toThrow("Coordenada fora do tabuleiro.");
+            });
+            it("jogada com linha em decimal", () => {
+                const tabuleiro = new Tabuleiro("O");
+                expect(() => 
+                    tabuleiro.jogada({ linha: 1.5, coluna: 0 })
+                ).toThrow("Coordenada fora do tabuleiro.");
+            });
+        });
+
+        describe("Fim de jogo", () => {
+            it("jogada após um fim de jogo com vitória", () => {
+                const tabuleiro = new Tabuleiro("X");
+                jogarTodas(tabuleiro, coordenadasParaJogoGanhoUltimaJogada);
+                expect(() => 
+                    tabuleiro.jogada({ linha: 1, coluna: 1 })
+                ).toThrow("Esta rodada já terminou.");
+            });
+            it("jogada após um fim de jogo empatado", () => {
+                const tabuleiro = new Tabuleiro("X");
+                jogarTodas(tabuleiro, coordenadasParaEmpate);
+                expect(() => 
+                    tabuleiro.jogada({ linha: 1, coluna: 0 })
+                ).toThrow("Esta rodada já terminou.");
+            });
+        });
     });
-    it("vitoria por linha", () => {
-        const tabuleiro = new Tabuleiro("O");
-        tabuleiro.jogada({
-            linha: 0,
-            coluna: 0
-        }); // O
-        tabuleiro.jogada({
-            linha: 1,
-            coluna: 0
-        }); // X
-        tabuleiro.jogada({
-            linha: 0,
-            coluna: 1
-        }); // O
-        tabuleiro.jogada({
-            linha: 2,
-            coluna: 0
-        }); // X
-        tabuleiro.jogada({
-            linha: 0,
-            coluna: 2
-        }); // O
-        const simbolo = tabuleiro.simboloVencedor;
-        expect(simbolo).toBe("O");
+    
+    describe("Vitória", () => {
+        it("vitória por linha", () => {
+            const tabuleiro = new Tabuleiro("O");
+            const retorno = jogarTodas(tabuleiro, [
+                { linha: 0, coluna: 0 },
+                { linha: 1, coluna: 0 },
+                { linha: 0, coluna: 1 },
+                { linha: 2, coluna: 0 },
+                { linha: 0, coluna: 2 }
+            ]);
+            const simbolo = tabuleiro.simboloVencedor;
+            expect(retorno).toBe("ganhou");
+            expect(simbolo).toBe("O");
+        });
+        it("vitória por coluna", () => {
+            const tabuleiro = new Tabuleiro("O");
+            const retorno = jogarTodas(tabuleiro, [
+                { linha: 0, coluna: 0 },
+                { linha: 1, coluna: 1 },
+                { linha: 1, coluna: 0 },
+                { linha: 1, coluna: 2 },
+                { linha: 2, coluna: 0 }
+            ]);
+            const simbolo = tabuleiro.simboloVencedor;
+            expect(retorno).toBe("ganhou");
+            expect(simbolo).toBe("O");
+        });
+        it("vitória por diagonal", () => {
+            const tabuleiro = new Tabuleiro("O");
+            const retorno = jogarTodas(tabuleiro, [
+                { linha: 0, coluna: 0 },
+                { linha: 1, coluna: 0 },
+                { linha: 1, coluna: 1 },
+                { linha: 1, coluna: 2 },
+                { linha: 2, coluna: 2 }
+            ]);
+            const simbolo = tabuleiro.simboloVencedor;
+            expect(retorno).toBe("ganhou");
+            expect(simbolo).toBe("O");
+        });
+        it("vitória por diagonal invertida", () => {
+            const tabuleiro = new Tabuleiro("O");
+            const retorno = jogarTodas(tabuleiro, [
+                { linha: 0, coluna: 2 },
+                { linha: 1, coluna: 0 },
+                { linha: 1, coluna: 1 },
+                { linha: 1, coluna: 2 },
+                { linha: 2, coluna: 0 }
+            ]);
+            const simbolo = tabuleiro.simboloVencedor;
+            expect(retorno).toBe("ganhou");
+            expect(simbolo).toBe("O");
+        });
+        it("vitória na 9ª jogada deve retornar ganhou", () => {
+            const tabuleiro = new Tabuleiro("X");
+            const retorno = jogarTodas(tabuleiro, coordenadasParaJogoGanhoUltimaJogada);
+            const simbolo = tabuleiro.simboloVencedor;
+            expect(retorno).toBe("ganhou");
+            expect(simbolo).toBe("X");
+        });
     });
-    it("vitoria por coluna", () => {
-        const tabuleiro = new Tabuleiro("O");
-        tabuleiro.jogada({
-            linha: 0,
-            coluna: 0
-        }); // O
-        tabuleiro.jogada({
-            linha: 1,
-            coluna: 1
-        }); // X
-        tabuleiro.jogada({
-            linha: 1,
-            coluna: 0
-        }); // O
-        tabuleiro.jogada({
-            linha: 1,
-            coluna: 2
-        }); // X
-        tabuleiro.jogada({
-            linha: 2,
-            coluna: 0
-        }); // O
-        const simbolo = tabuleiro.simboloVencedor;
-        expect(simbolo).toBe("O");
-    });
-    it("vitoria por diagonal", () => {
-        const tabuleiro = new Tabuleiro("O");
-        tabuleiro.jogada({
-            linha: 0,
-            coluna: 0
-        }); // O
-        tabuleiro.jogada({
-            linha: 1,
-            coluna: 0
-        }); // X
-        tabuleiro.jogada({
-            linha: 1,
-            coluna: 1
-        }); // O
-        tabuleiro.jogada({
-            linha: 1,
-            coluna: 2
-        }); // X
-        tabuleiro.jogada({
-            linha: 2,
-            coluna: 2
-        }); // O
-        const simbolo = tabuleiro.simboloVencedor;
-        expect(simbolo).toBe("O");
-    });
-    it("vitoria por diagonal invertida", () => {
-        const tabuleiro = new Tabuleiro("O");
-        tabuleiro.jogada({
-            linha: 0,
-            coluna: 2
-        }); // O
-        tabuleiro.jogada({
-            linha: 1,
-            coluna: 0
-        }); // X
-        tabuleiro.jogada({
-            linha: 1,
-            coluna: 1
-        }); // O
-        tabuleiro.jogada({
-            linha: 1,
-            coluna: 2
-        }); // X
-        tabuleiro.jogada({
-            linha: 2,
-            coluna: 0
-        }); // O
-        const simbolo = tabuleiro.simboloVencedor;
-        expect(simbolo).toBe("O");
+
+    describe("Empate", () => {
+        it("empate após 9 jogadas sem vencedor", () => {
+            const tabuleiro = new Tabuleiro("X");
+            const retorno = jogarTodas(tabuleiro, coordenadasParaEmpate);
+            const simbolo = tabuleiro.simboloVencedor;
+            expect(retorno).toBe("empatou");
+            expect(simbolo).toBeNull();
+        });
     });
 });

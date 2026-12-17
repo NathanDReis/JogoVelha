@@ -2,7 +2,6 @@
 classDiagram
     class Jogador {
         -string nome
-        -Simbolo simbolo
         -number derrotas
         -number vitorias
         -number empates
@@ -10,9 +9,6 @@ classDiagram
 
         +Jogador(nome: string)
         +get nome() string
-        +set nome(valor: string) void
-        +get simbolo() Simbolo
-        +set simbolo(valor: Simbolo) void
         +get derrotas() number
         +get vitorias() number
         +get empates() number
@@ -20,6 +16,7 @@ classDiagram
 
         +entrarEmPartida(partida: Partida) void
         +sairDaPartida(partida: Partida) void
+        +definirNome(nome: string) void
         +addDerrota() void
         +addVitoria() void
         +addEmpate() void
@@ -49,20 +46,37 @@ classDiagram
         -number rodadas
         -Tabuleiro[] rodadasJogadas
         -Tabuleiro | null tabuleiroAtual
-        -Jogador jogador1
-        -Jogador jogador2
+        -Jogador | null jogador1
+        -Jogador | null jogador2
 
-        +Partida(rodadas: number, j1: Jogador, j2: Jogador)
+        +Partida(rodadas: number)
         +get rodadas() number
-        +get rodadasJogadas() Tabuleiro[]
-        +get tabuleiroAtual() Tabuleiro | null
-        +get jogador1() Jogador
-        +get jogador2() Jogador
+        +get rodadasJogadas() readonly TabuleiroPublico[]
+        +get tabuleiroAtual() TabuleiroPublico | null
+        +get jogador1() Jogador | null
+        +get jogador2() Jogador | null
+        -get jogadoresDefinidos() boolean
+        +get placar() Placar
+        +get finalizada() boolean
 
+        +jogadorDoSimbolo(simbolo: Simbolo) Jogador
+        +simboloDoJogador(jogador: Jogador) Simbolo
+        +definirJogadores(j1: Jogador, j2: Jogador) void
         +iniciar() void
-        +criarRodada() void
-        +processarResultado() void
+        +jogada(coordenada: Coordenada) RetornoJogada
+        -mensagemJogadoresJogando(j1: Jogador, j2: Jogador) string
+        -definirRodadas(rodadas: number) void
+        -criarRodada() void
+        -processarResultado() void
         -calcularResultadoFinal() void
+    }
+
+    class TabuleiroPublico {
+        <<interface>>
+        +readonly Array~Array~Simbolo | null~~ casas
+        +readonly RetornoJogada resultado
+        +readonly Simbolo simboloAtual
+        +readonly Simbolo | null simboloVencedor
     }
 
     class Coordenada {
@@ -79,6 +93,13 @@ classDiagram
         empatou
     }
 
+    class Placar {
+        <<type>>
+        number jogador1
+        number jogador2
+        number empates
+    }
+
     class Simbolo {
         <<type>>
         O
@@ -89,8 +110,15 @@ classDiagram
     Jogador "0..2" --> "0..1" Partida : partidaAtual
     Partida "1" *-- "0..*" Tabuleiro : historico
     Partida "1" *-- "0..1" Tabuleiro : tabuleiroAtual
+    TabuleiroPublico <|.. Tabuleiro : realiza
+    Partida ..> TabuleiroPublico : expõe
+    Partida ..> Coordenada : recebe
+    Partida ..> RetornoJogada : retorna
     Tabuleiro ..> Coordenada : recebe
     Tabuleiro ..> RetornoJogada : retorna
     Tabuleiro ..> Simbolo : usa
-    Jogador ..> Simbolo : usa
+    Partida ..> Placar : retorna
+    Partida ..> Simbolo : O = jogador1, X = jogador2
+    TabuleiroPublico ..> Simbolo : usa
+    TabuleiroPublico ..> RetornoJogada : usa
 ```
