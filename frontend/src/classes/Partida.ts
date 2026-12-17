@@ -1,5 +1,5 @@
 import { Tabuleiro, type Jogador } from ".";
-import type { TabuleiroPublico } from "../interfaces/TabuleiroPublico.interface";
+import type { TabuleiroPublico } from "../interfaces";
 import type { Coordenada, RetornoJogada, Simbolo } from "../types";
 
 export class Partida {
