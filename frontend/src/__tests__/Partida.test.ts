@@ -342,4 +342,125 @@ describe("Partida", () => {
                 .toEqual({ vitorias: 1, derrotas: 1, empates: 1 });
         });
     });
+
+    describe("Placar", () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it("começa zerado.", () => {
+            const placar = partida.placar;
+            expect(placar).toEqual({ jogador1: 0, jogador2: 0, empates: 0 });
+        });
+        it("conta as rodadas durante a partida.", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.4); // O
+
+            partida.definirJogadores(j1, j2);
+            partida.iniciar();
+            jogarTodas(partida, coordenadasParaJogoGanhoUltimaJogada); // O vence
+            const placarRodada1 = partida.placar;
+            jogarTodas(partida, coordenadasParaEmpate);
+            const placarRodada2 = partida.placar;
+            expect(placarRodada1).toEqual({ jogador1: 1, jogador2: 0, empates: 0 });
+            expect(placarRodada2).toEqual({ jogador1: 1, jogador2: 0, empates: 1 });
+        });
+        it("continua disponível após o fim da partida.", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.4); // O
+
+            partida.definirJogadores(j1, j2);
+            partida.iniciar();
+            jogarTodas(partida, coordenadasParaJogoGanhoSegundoJogador); // X vence
+            jogarTodas(partida, coordenadasParaJogoGanhoSegundoJogador); // X inicia, O vence
+            jogarTodas(partida, coordenadasParaEmpate);
+            const placar = partida.placar;
+            const finalizada = partida.finalizada;
+            expect(finalizada).toBe(true);
+            expect(placar).toEqual({ jogador1: 1, jogador2: 1, empates: 1 });
+        });
+    });
+
+    describe("Finalizada", () => {
+        it("não está finalizada antes de iniciar.", () => {
+            partida.definirJogadores(j1, j2);
+            const finalizada = partida.finalizada;
+            expect(finalizada).toBe(false);
+        });
+        it("não está finalizada antes da última rodada.", () => {
+            partida.definirJogadores(j1, j2);
+            partida.iniciar();
+            jogarTodas(partida, coordenadasParaEmpate);
+            jogarTodas(partida, coordenadasParaEmpate);
+            const finalizada = partida.finalizada;
+            expect(finalizada).toBe(false);
+        });
+        it("está finalizada após a última rodada.", () => {
+            partida.definirJogadores(j1, j2);
+            partida.iniciar();
+            jogarTodas(partida, coordenadasParaEmpate);
+            jogarTodas(partida, coordenadasParaEmpate);
+            jogarTodas(partida, coordenadasParaEmpate);
+            const finalizada = partida.finalizada;
+            expect(finalizada).toBe(true);
+        });
+    });
+
+    describe("Símbolos", () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it("o primeiro jogador é O e o segundo é X.", () => {
+            partida.definirJogadores(j1, j2);
+            const simboloJ1 = partida.simboloDoJogador(j1);
+            const simboloJ2 = partida.simboloDoJogador(j2);
+            expect(simboloJ1).toBe("O");
+            expect(simboloJ2).toBe("X");
+        });
+        it("O é o primeiro jogador e X é o segundo.", () => {
+            partida.definirJogadores(j1, j2);
+            const jogadorO = partida.jogadorDoSimbolo("O");
+            const jogadorX = partida.jogadorDoSimbolo("X");
+            expect(jogadorO).toBe(j1);
+            expect(jogadorX).toBe(j2);
+        });
+        it("a ligação acompanha a troca de jogadores antes de iniciar.", () => {
+            partida.definirJogadores(j1, j2);
+            partida.definirJogadores(j2, j1);
+            const jogadorO = partida.jogadorDoSimbolo("O");
+            const simboloJ1 = partida.simboloDoJogador(j1);
+            expect(jogadorO).toBe(j2);
+            expect(simboloJ1).toBe("X");
+        });
+        it("a ligação continua após o fim da partida.", () => {
+            const pUmaRodada = new Partida(1);
+            pUmaRodada.definirJogadores(j1, j2);
+            pUmaRodada.iniciar();
+            jogarTodas(pUmaRodada, coordenadasParaEmpate);
+            const jogadorO = pUmaRodada.jogadorDoSimbolo("O");
+            const simboloJ2 = pUmaRodada.simboloDoJogador(j2);
+            expect(jogadorO).toBe(j1);
+            expect(simboloJ2).toBe("X");
+        });
+        it("o vencedor da rodada é encontrado pelo símbolo.", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.5); // X
+
+            partida.definirJogadores(j1, j2);
+            partida.iniciar();
+            jogarTodas(partida, coordenadasParaJogoGanhoUltimaJogada); // X vence
+            const simboloVencedor = partida.rodadasJogadas[0]!.simboloVencedor!;
+            const vencedor = partida.jogadorDoSimbolo(simboloVencedor);
+            expect(vencedor).toBe(j2);
+        });
+        it("não encontra jogador pelo símbolo sem jogadores definidos.", () => {
+            expect(() =>
+                partida.jogadorDoSimbolo("O")
+            ).toThrow("Os jogadores ainda não estão definidos.");
+        });
+        it("não encontra o símbolo de um jogador de fora da partida.", () => {
+            partida.definirJogadores(j1, j2);
+            expect(() =>
+                partida.simboloDoJogador(j3)
+            ).toThrow("Carlos não está nesta partida.");
+        });
+    });
 });
