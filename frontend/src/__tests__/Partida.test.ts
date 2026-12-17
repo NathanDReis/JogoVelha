@@ -79,15 +79,6 @@ describe("Partida", () => {
                 partida2.definirJogadores(j2, j3)
             ).toThrow("Sandy já está jogando em outra partida");
         });
-        it("ao final do jogo os símbolos dos jogadores são anulados.", () => {
-            partida.definirJogadores(j1, j2);
-            partida.iniciar();
-            jogarTodas(partida, coordenadasParaEmpate);
-            jogarTodas(partida, coordenadasParaEmpate);
-            jogarTodas(partida, coordenadasParaEmpate);
-            expect(j1.simbolo).toBeNull();
-            expect(j2.simbolo).toBeNull();
-        });
     });
 
     describe("Iniciar", () => {
@@ -110,23 +101,6 @@ describe("Partida", () => {
             expect(() => 
                 partida2.iniciar()
             ).toThrow("Sandy já está jogando em outra partida");
-        });
-        it("iniciar com erro não altera o símbolo do outro jogador.", () => {
-            partida.definirJogadores(j1, j2);
-            partida2.definirJogadores(j3, j2);
-            partida.iniciar();
-            expect(() => 
-                partida2.iniciar()
-            ).toThrow("Sandy já está jogando em outra partida");
-            expect(j3.simbolo).toBeNull();
-        });
-        it("define o símbolo O para o primeiro jogador e X para o segundo.", () => {
-            partida.definirJogadores(j1, j2);
-            partida.iniciar();
-            const jogador1 = partida.jogador1;
-            const jogador2 = partida.jogador2;
-            expect(jogador1?.simbolo).toBe("O");
-            expect(jogador2?.simbolo).toBe("X");
         });
         it("iniciar cria a primeira rodada.", () => {
             partida.definirJogadores(j1, j2);

@@ -1,9 +1,7 @@
 import type { Partida } from ".";
-import { type Simbolo } from "../types";
 
 export class Jogador {
     private _nome!: string;
-    private _simbolo: Simbolo | null;
     private _derrotas: number;
     private _vitorias: number;
     private _empates: number;
@@ -12,7 +10,6 @@ export class Jogador {
     constructor(nome: string) {
         this._partidaAtual = null;
         this.definirNome(nome);
-        this._simbolo = null;
         this._derrotas = 0;
         this._vitorias = 0;
         this._empates = 0;
@@ -20,9 +17,6 @@ export class Jogador {
 
     public get nome(): string {
         return this._nome;
-    }
-    public get simbolo(): Simbolo | null {
-        return this._simbolo;
     }
     public get derrotas(): number {
         return this._derrotas;
@@ -54,14 +48,6 @@ export class Jogador {
         }
 
         this._partidaAtual = null;
-        this._simbolo = null;
-    }
-    public definirSimbolo(simbolo: Simbolo): void {
-        if (this.jogando) {
-            throw new Error("Aguarde a partida acabar para trocar o símbolo.");
-        }
-
-        this._simbolo = simbolo;
     }
     public definirNome(nome: string): void {
         if (this.jogando) {

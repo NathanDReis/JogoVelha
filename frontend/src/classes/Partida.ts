@@ -1,6 +1,6 @@
 import { Tabuleiro, type Jogador } from ".";
 import type { TabuleiroPublico } from "../interfaces";
-import type { Coordenada, RetornoJogada, Simbolo } from "../types";
+import type { Coordenada, Placar, RetornoJogada, Simbolo } from "../types";
 
 export class Partida {
     private _rodadas!: number;
@@ -35,7 +35,89 @@ export class Partida {
     private get jogadoresDefinidos(): boolean {
         return !!this._jogador1 && !!this._jogador2;
     }
+    public get placar(): Placar {
+        const vencedores = this._rodadasJogadas
+            .filter(r => r.resultado === "ganhou")
+            .map(r => r.simboloVencedor);
+        const jogador1 = vencedores.filter(s => s === "O").length;
+        const jogador2 = vencedores.filter(s => s === "X").length;
+        const empates = this._rodadasJogadas.length - jogador1 - jogador2;
+        return { jogador1, jogador2, empates };
+    }
+    public get finalizada(): boolean {
+        return this._rodadasJogadas.length === this._rodadas;
+    }
 
+    public jogadorDoSimbolo(simbolo: Simbolo): Jogador {
+        if (!this.jogadoresDefinidos) {
+            throw new Error("Os jogadores ainda não estão definidos.");
+        }
+
+        return simbolo === "O" ? this._jogador1! : this._jogador2!;
+    }
+    public simboloDoJogador(jogador: Jogador): Simbolo {
+        if (jogador === this._jogador1) return "O";
+        if (jogador === this._jogador2) return "X";
+        throw new Error(`${jogador.nome} não está nesta partida.`);
+    }
+
+    public definirJogadores(j1: Jogador, j2: Jogador): void {
+        if (
+            this._tabuleiroAtual || 
+            this._rodadas === this._rodadasJogadas.length
+        ) {
+            throw new Error("Os jogadores só podem ser definidos antes de iniciar a partida.");
+        }
+
+        if (j1 === j2) {
+            throw new Error("Os jogadores não podem ser o mesmo.");
+        }
+
+        const mensagemJogadoresJogando = this.mensagemJogadoresJogando(j1, j2);
+        if (mensagemJogadoresJogando.length > 0) {
+            throw new Error(mensagemJogadoresJogando);
+        }
+
+        this._jogador1 = j1;
+        this._jogador2 = j2;
+    }
+    public iniciar(): void {
+        if (
+            this._tabuleiroAtual || 
+            this.finalizada
+        ) {
+            throw new Error("A partida já foi iniciada.");
+        }
+
+        if (!this.jogadoresDefinidos) {
+            throw new Error("Os jogadores ainda não estão definidos.");
+        }
+        
+        const j1: Jogador = this._jogador1!;
+        const j2: Jogador = this._jogador2!;
+        const mensagemJogadoresJogando = this.mensagemJogadoresJogando(j1, j2);
+        if (mensagemJogadoresJogando.length > 0) {
+            throw new Error(mensagemJogadoresJogando);
+        }
+
+        j1.entrarEmPartida(this);
+        j2.entrarEmPartida(this);
+        
+        this.criarRodada();
+    }
+    public jogada(coordenada: Coordenada): RetornoJogada {
+        if (!this._tabuleiroAtual) {
+            throw new Error("A partida não está em andamento.");
+        }
+        
+        const resultado = this._tabuleiroAtual.jogada(coordenada);
+        
+        if (resultado === "ganhou" || resultado === "empatou") {
+            this.processarResultado();
+        }
+        
+        return resultado;
+    }
     private mensagemJogadoresJogando(j1: Jogador, j2: Jogador): string {
         const erroJogadoresJogando: string[] = [];
         if (j1.jogando) {
@@ -57,53 +139,6 @@ export class Partida {
 
         this._rodadas = rodadas;
     }
-    public definirJogadores(j1: Jogador, j2: Jogador): void {
-        if (
-            this._tabuleiroAtual || 
-            this._rodadas === this._rodadasJogadas.length
-        ) {
-            throw new Error("Os jogadores só podem ser definidos antes de iniciar a partida.");
-        }
-
-        if (j1 === j2) {
-            throw new Error("Os jogadores não podem ser o mesmo.");
-        }
-
-        const mensagemJogadoresJogando = this.mensagemJogadoresJogando(j1, j2);
-        if (mensagemJogadoresJogando.length > 0) {
-            throw new Error(mensagemJogadoresJogando);
-        }
-
-        this._jogador1 = j1;
-        this._jogador2 = j2;
-    }
-
-    public iniciar(): void {
-        if (
-            this._tabuleiroAtual || 
-            this._rodadas === this._rodadasJogadas.length
-        ) {
-            throw new Error("A partida já foi iniciada.");
-        }
-
-        if (!this.jogadoresDefinidos) {
-            throw new Error("Os jogadores ainda não estão definidos.");
-        }
-
-        const j1: Jogador = this._jogador1!;
-        const j2: Jogador = this._jogador2!;
-        const mensagemJogadoresJogando = this.mensagemJogadoresJogando(j1, j2);
-        if (mensagemJogadoresJogando.length > 0) {
-            throw new Error(mensagemJogadoresJogando);
-        }
-        
-        j1.definirSimbolo("O");
-        j2.definirSimbolo("X");
-        j1.entrarEmPartida(this);
-        j2.entrarEmPartida(this);
-
-        this.criarRodada();
-    }
     private criarRodada(): void {
         let simbolo: Simbolo | null = null;
         if (this._rodadasJogadas.length > 0) {
@@ -118,19 +153,6 @@ export class Partida {
         }
 
         this._tabuleiroAtual = new Tabuleiro(simbolo);
-    }
-    public jogada(coordenada: Coordenada): RetornoJogada {
-        if (!this._tabuleiroAtual) {
-            throw new Error("A partida não está em andamento.");
-        }
-
-        const resultado = this._tabuleiroAtual.jogada(coordenada);
-
-        if (resultado === "ganhou" || resultado === "empatou") {
-            this.processarResultado();
-        }
-
-        return resultado;
     }
     private processarResultado(): void {
         this._rodadasJogadas.push(this._tabuleiroAtual!);
@@ -147,22 +169,11 @@ export class Partida {
         const j1: Jogador = this._jogador1!;
         const j2: Jogador = this._jogador2!;
 
-        const simboloRodadasGanhas = this._rodadasJogadas.filter(
-            r => r.resultado === "ganhou" 
-        ).map(r => r.simboloVencedor);
-
-        const vitoriasJogador1 = simboloRodadasGanhas.filter(
-            s => s === j1.simbolo
-        ).length;
-        const vitoriasJogador2 = simboloRodadasGanhas.filter(
-            s => s === j2.simbolo
-        ).length;
-
-        if (vitoriasJogador1 === vitoriasJogador2) {
+        if (this.placar.jogador1 === this.placar.jogador2) {
             j1.addEmpate();
             j2.addEmpate();
         }
-        else if (vitoriasJogador1 > vitoriasJogador2) {
+        else if (this.placar.jogador1 > this.placar.jogador2) {
             j1.addVitoria();
             j2.addDerrota();
         }

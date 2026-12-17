@@ -7,11 +7,9 @@ describe("Jogador", () => {
         const derrotas = jogador.derrotas;
         const vitorias = jogador.vitorias;
         const empates = jogador.empates;
-        const simbolo = jogador.simbolo;
         const jogando = jogador.jogando;
         expect({ vitorias, empates, derrotas })
             .toEqual({ vitorias: 0, empates: 0, derrotas: 0 });
-        expect(simbolo).toBeNull();
         expect(jogando).toBeFalsy();
     });
 
@@ -50,29 +48,6 @@ describe("Jogador", () => {
             .toThrow("Aguarde a partida acabar para trocar o nome.");
             expect(() => eduardo.definirNome("Eduardo Fraga"))
             .toThrow("Aguarde a partida acabar para trocar o nome.");
-        });
-    });
-    
-    describe("Símbolo", () => {
-        it("não trocar o símbolo durante uma partida.", () => {
-            const sara = new Jogador("Sara");
-            const eduardo = new Jogador("Eduardo");
-            const partida = new Partida(3);
-            partida.definirJogadores(sara, eduardo);
-            partida.iniciar();
-            expect(() => sara.definirSimbolo("O"))
-                .toThrow("Aguarde a partida acabar para trocar o símbolo.");
-            expect(() => eduardo.definirSimbolo("X"))
-                .toThrow("Aguarde a partida acabar para trocar o símbolo.");
-        });
-        it("definir um símbolo correto funciona", () => {
-            const clara = new Jogador("Clara");
-            clara.definirSimbolo("O");
-            const primeiroSimbolo = clara.simbolo;
-            clara.definirSimbolo("X");
-            const segundoSimbolo = clara.simbolo;
-            expect(primeiroSimbolo).toBe("O");
-            expect(segundoSimbolo).toBe("X");
         });
     });
 
@@ -189,14 +164,6 @@ describe("Jogador", () => {
             jogador.sairDaPartida(partida);
             expect(jogador.jogando).toBeFalsy();
         });
-        it("sair da partida anula o símbolo.", () => {
-            const partida = new Partida(3);
-            const jogador = new Jogador("Nathan");
-            jogador.definirSimbolo("O");
-            jogador.entrarEmPartida(partida);
-            jogador.sairDaPartida(partida);
-            expect(jogador.simbolo).toBeNull();
-        });
         it("sair da partida volta a permitir definir o nome.", () => {
             const partida = new Partida(3);
             const jogador = new Jogador("Nathan");
@@ -208,18 +175,6 @@ describe("Jogador", () => {
             const nome2 = jogador.nome;
             expect(nome1).toBe("Carlos");
             expect(nome2).toBe("Carine");
-        });
-        it("sair da partida volta a permitir definir o símbolo.", () => {
-            const partida = new Partida(3);
-            const jogador = new Jogador("Nathan");
-            jogador.entrarEmPartida(partida);
-            jogador.sairDaPartida(partida);
-            jogador.definirSimbolo("O");
-            const simbolo1 = jogador.simbolo;
-            jogador.definirSimbolo("X");
-            const simbolo2 = jogador.simbolo;
-            expect({ simbolo1, simbolo2 })
-                .toEqual({ simbolo1: "O", simbolo2: "X" });
         });
         it("a derrota só pode ser editada durante uma partida.", () => {
             const partida = new Partida(3);
