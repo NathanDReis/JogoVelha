@@ -1,14 +1,16 @@
 :root {
-    color-scheme: dark;
+    color-scheme: light;
 
-    --fundo: #0e1020;
-    --superficie: #181b2e;
-    --superficie-2: #21253d;
-    --borda: #2e3354;
-    --texto: #eceefb;
-    --texto-suave: #9ba1c6;
-    --o: #ff7a93;
-    --x: #45d3c4;
+    --fundo: #f4f5fb;
+    --superficie: #ffffff;
+    --superficie-2: #eef0f8;
+    --borda: #dcdfee;
+    --texto: #1c2040;
+    --texto-suave: #5f6587;
+    --o: #c92a52;
+    --x: #0b766c;
+    --texto-botao: #ffffff;
+    --sombra: rgb(28 32 64 / 0.12);
     --raio: 16px;
 
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -32,13 +34,13 @@ body {
     justify-items: center;
     color: var(--texto);
     background:
-        radial-gradient(circle at 15% 0%, #262b52 0%, transparent 45%),
-        radial-gradient(circle at 100% 100%, #17323a 0%, transparent 40%),
+        radial-gradient(circle at 15% 0%, #e3e7ff 0%, transparent 45%),
+        radial-gradient(circle at 100% 100%, #daf3ee 0%, transparent 40%),
         var(--fundo);
 }
 
 .app {
-    width: min(100% - 2rem, 440px);
+    width: min(100% - 2rem, 760px);
     padding: 2rem 0 3rem;
     display: grid;
     align-content: start;
@@ -76,6 +78,13 @@ body {
     gap: 1.25rem;
 }
 
+#tela-configuracao,
+#tela-resultado {
+    width: 100%;
+    max-width: 440px;
+    justify-self: center;
+}
+
 .cartao {
     display: grid;
     gap: 1rem;
@@ -83,7 +92,7 @@ body {
     background: var(--superficie);
     border: 1px solid var(--borda);
     border-radius: 20px;
-    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
+    box-shadow: 0 20px 50px -24px var(--sombra);
 }
 
 h2 {
@@ -107,8 +116,8 @@ h2 {
     padding: 0.85rem 1.2rem;
     font: inherit;
     font-weight: 700;
-    color: #0e1020;
-    background: linear-gradient(135deg, var(--x), #8be3b8);
+    color: var(--texto-botao);
+    background: linear-gradient(135deg, var(--x), #0e8466);
     cursor: pointer;
     transition: transform 0.15s, filter 0.15s;
 }
@@ -250,7 +259,7 @@ h2 {
 
 .jogador.ativo {
     border-color: var(--cor);
-    box-shadow: 0 0 0 1px var(--cor), 0 12px 30px -12px var(--cor);
+    box-shadow: 0 0 0 1px var(--cor), 0 12px 28px -16px var(--cor);
     transform: translateY(-2px);
 }
 
@@ -290,7 +299,9 @@ h2 {
     aspect-ratio: 1;
     justify-self: center;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    /* Linhas fixas: sem isso, uma linha cresce quando uma casa ganha conteúdo. */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
     gap: 10px;
 }
 
@@ -306,7 +317,16 @@ h2 {
     border: 1px solid var(--borda);
     border-radius: var(--raio);
     cursor: pointer;
+    overflow: hidden;
     transition: background 0.15s, transform 0.15s, opacity 0.2s;
+}
+
+/* A prévia fica sobreposta à casa, sem ocupar espaço no layout. */
+.casa::after {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
 }
 
 .casa:disabled {
@@ -333,13 +353,13 @@ h2 {
 
 .casa[data-simbolo="O"] {
     color: var(--o);
-    text-shadow: 0 0 24px color-mix(in srgb, var(--o) 45%, transparent);
+    text-shadow: 0 4px 14px color-mix(in srgb, var(--o) 25%, transparent);
     animation: surgir 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
 }
 
 .casa[data-simbolo="X"] {
     color: var(--x);
-    text-shadow: 0 0 24px color-mix(in srgb, var(--x) 45%, transparent);
+    text-shadow: 0 4px 14px color-mix(in srgb, var(--x) 25%, transparent);
     animation: surgir 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
 }
 
@@ -374,9 +394,134 @@ h2 {
     color: var(--x);
 }
 
-#botao-continuar {
+#botao-continuar,
+#botao-voltar {
     justify-self: center;
     min-width: 200px;
+}
+
+/* ---------- Layout do jogo com a lista de rodadas ---------- */
+
+.area-jogo {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+}
+
+@media (min-width: 760px) {
+    #tela-jogo {
+        grid-template-columns: minmax(0, 1fr) 220px;
+        align-items: start;
+        gap: 1.5rem;
+    }
+}
+
+.lista-rodadas {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 20px;
+}
+
+.sem-rodadas {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+}
+
+.rodadas-encerradas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+}
+
+/* No celular a lista vira uma faixa com rolagem horizontal. */
+@media (max-width: 759px) {
+    .rodadas-encerradas {
+        grid-auto-flow: column;
+        grid-auto-columns: 180px;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+    }
+}
+
+.item-rodada {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: var(--superficie-2);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.item-rodada:hover {
+    border-color: var(--texto-suave);
+}
+
+.item-rodada[aria-pressed="true"] {
+    border-color: var(--x);
+    background: color-mix(in srgb, var(--x) 14%, var(--superficie-2));
+}
+
+.miniatura {
+    aspect-ratio: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+}
+
+.miniatura span {
+    display: grid;
+    place-items: center;
+    font-size: 0.7rem;
+    font-weight: 900;
+    line-height: 1;
+    background: var(--superficie);
+    border-radius: 3px;
+}
+
+.miniatura span[data-simbolo="O"],
+.resultado-rodada[data-simbolo="O"] {
+    color: var(--o);
+}
+
+.miniatura span[data-simbolo="X"],
+.resultado-rodada[data-simbolo="X"] {
+    color: var(--x);
+}
+
+.texto-rodada {
+    min-width: 0;
+    display: grid;
+    gap: 0.1rem;
+}
+
+.titulo-rodada {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}
+
+.resultado-rodada {
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+    font-weight: 700;
 }
 
 /* ---------- Resultado ---------- */

@@ -36,6 +36,9 @@ const rodadaEl = elemento("rodada");
 const tabuleiroEl = elemento("tabuleiro");
 const statusEl = elemento("status");
 const botaoContinuar = elemento<HTMLButtonElement>("botao-continuar");
+const botaoVoltar = elemento<HTMLButtonElement>("botao-voltar");
+const semRodadasEl = elemento("sem-rodadas");
+const listaRodadasEl = elemento("rodadas-encerradas");
 
 const tituloResultado = elemento("titulo-resultado");
 const placarFinal = elemento("placar-final");
@@ -49,6 +52,10 @@ const botaoNovosJogadores = elemento<HTMLButtonElement>("botao-novos-jogadores")
 // Definida em iniciarPartida, antes de qualquer outra função usá-la.
 let partida!: Partida;
 let numeroRodadas = 3;
+// Rodada terminou e a tela espera o clique em "Próxima rodada".
+let aguardandoContinuar = false;
+// Índice em rodadasJogadas da rodada que está sendo revista, ou null.
+let rodadaRevista: number | null = null;
 
 // As 9 casas são criadas uma vez; cada renderização só atualiza o conteúdo.
 const casas: HTMLButtonElement[][] = [0, 1, 2].map(linha =>
@@ -114,7 +121,73 @@ function renderizarPlacar(destaque: Simbolo | null): void {
     empatesEl.textContent = String(placar.empates);
 }
 
-function renderizarJogo(): void {
+function descreverResultado(rodada: TabuleiroPublico): string {
+    const vencedor = rodada.simboloVencedor;
+    return vencedor ? `${partida.jogadorDoSimbolo(vencedor).nome} venceu` : "Empate";
+}
+
+function renderizarListaRodadas(): void {
+    const rodadas = partida.rodadasJogadas;
+    semRodadasEl.hidden = rodadas.length > 0;
+
+    listaRodadasEl.replaceChildren(
+        ...rodadas.map((rodada, indice) => {
+            const item = document.createElement("li");
+            const botao = document.createElement("button");
+            botao.type = "button";
+            botao.className = "item-rodada";
+            botao.setAttribute("aria-pressed", String(indice === rodadaRevista));
+            botao.addEventListener("click", () => {
+                // Clicar de novo na rodada que já está aberta volta ao jogo.
+                rodadaRevista = indice === rodadaRevista ? null : indice;
+                atualizarJogo();
+            });
+
+            const miniatura = document.createElement("span");
+            miniatura.className = "miniatura";
+            miniatura.setAttribute("aria-hidden", "true");
+            for (const simbolo of rodada.casas.flat()) {
+                const casa = document.createElement("span");
+                casa.textContent = simbolo ?? "";
+                casa.dataset.simbolo = simbolo ?? "";
+                miniatura.append(casa);
+            }
+
+            const titulo = document.createElement("span");
+            titulo.className = "titulo-rodada";
+            titulo.textContent = `Rodada ${indice + 1}`;
+
+            const resultado = document.createElement("span");
+            resultado.className = "resultado-rodada";
+            resultado.dataset.simbolo = rodada.simboloVencedor ?? "";
+            resultado.textContent = descreverResultado(rodada);
+
+            const texto = document.createElement("span");
+            texto.className = "texto-rodada";
+            texto.append(titulo, resultado);
+
+            botao.append(miniatura, texto);
+            item.append(botao);
+            return item;
+        })
+    );
+}
+
+// Decide o que o centro da tela mostra: uma rodada antiga sendo revista,
+// o fim da rodada que acabou de terminar ou a rodada em andamento.
+function atualizarJogo(): void {
+    renderizarListaRodadas();
+
+    if (rodadaRevista !== null) {
+        mostrarRodadaRevista(rodadaRevista);
+    } else if (aguardandoContinuar) {
+        mostrarFimDeRodada();
+    } else {
+        mostrarRodadaAtual();
+    }
+}
+
+function mostrarRodadaAtual(): void {
     const tabuleiro = partida.tabuleiroAtual;
     if (!tabuleiro) {
         mostrarResultado();
@@ -129,6 +202,7 @@ function renderizarJogo(): void {
     statusEl.textContent = `Vez de ${partida.jogadorDoSimbolo(vez).nome}`;
     statusEl.dataset.simbolo = vez;
     botaoContinuar.hidden = true;
+    botaoVoltar.hidden = true;
 }
 
 function mostrarFimDeRodada(): void {
@@ -155,7 +229,28 @@ function mostrarFimDeRodada(): void {
 
     botaoContinuar.textContent = partida.finalizada ? "Ver resultado" : "Próxima rodada";
     botaoContinuar.hidden = false;
-    botaoContinuar.focus();
+    botaoVoltar.hidden = true;
+}
+
+function mostrarRodadaRevista(indice: number): void {
+    const rodada = partida.rodadasJogadas[indice];
+    if (!rodada) {
+        rodadaRevista = null;
+        atualizarJogo();
+        return;
+    }
+
+    // Só temos as casas finais: o Tabuleiro não guarda a ordem das jogadas.
+    rodadaEl.textContent = `Revendo a rodada ${indice + 1} de ${partida.rodadas}`;
+    renderizarTabuleiro(rodada, true);
+    renderizarPlacar(rodada.simboloVencedor);
+
+    statusEl.textContent = rodada.simboloVencedor
+        ? `${descreverResultado(rodada)} esta rodada.`
+        : "Esta rodada empatou.";
+    statusEl.dataset.simbolo = rodada.simboloVencedor ?? "";
+    botaoContinuar.hidden = true;
+    botaoVoltar.hidden = false;
 }
 
 function mostrarResultado(): void {
@@ -197,19 +292,23 @@ function iniciarPartida(jogadorO: Jogador, jogadorX: Jogador): void {
     partida = new Partida(numeroRodadas);
     partida.definirJogadores(jogadorO, jogadorX);
     partida.iniciar();
+    aguardandoContinuar = false;
+    rodadaRevista = null;
     mostrarTela("jogo");
-    renderizarJogo();
+    atualizarJogo();
 }
 
 function jogar(linha: number, coluna: number): void {
     const resultado = partida.jogada({ linha, coluna });
 
     if (resultado === "ganhou" || resultado === "empatou") {
-        mostrarFimDeRodada();
+        aguardandoContinuar = true;
+        atualizarJogo();
+        botaoContinuar.focus();
         return;
     }
 
-    renderizarJogo();
+    atualizarJogo();
 }
 
 function criarJogador(valor: FormDataEntryValue | null, rotulo: string): Jogador {
@@ -236,11 +335,17 @@ formConfiguracao.addEventListener("submit", evento => {
 });
 
 botaoContinuar.addEventListener("click", () => {
+    aguardandoContinuar = false;
     if (partida.finalizada) {
         mostrarResultado();
     } else {
-        renderizarJogo();
+        atualizarJogo();
     }
+});
+
+botaoVoltar.addEventListener("click", () => {
+    rodadaRevista = null;
+    atualizarJogo();
 });
 
 botaoJogarNovamente.addEventListener("click", () => {
