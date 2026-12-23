@@ -1,4 +1,6 @@
-import type { Partida } from ".";
+import type { Partida, Tabuleiro } from ".";
+import type { CalculoJogada } from "../interfaces";
+import type { Coordenada } from "../types";
 
 export class Jogador {
     private _nome!: string;
@@ -6,13 +8,15 @@ export class Jogador {
     private _vitorias: number;
     private _empates: number;
     private _partidaAtual: Partida | null;
+    private _calculoJogada: CalculoJogada | null;
 
-    constructor(nome: string) {
+    constructor(nome: string, calculoJogadas: CalculoJogada | null) {
         this._partidaAtual = null;
         this.definirNome(nome);
         this._derrotas = 0;
         this._vitorias = 0;
         this._empates = 0;
+        this._calculoJogada = calculoJogadas;
     }
 
     public get nome(): string {
@@ -31,6 +35,13 @@ export class Jogador {
         return !!this._partidaAtual;
     }
 
+    public calcularJogada(tabuleiro: Tabuleiro): Coordenada {
+        if (!this._calculoJogada) {
+            throw new Error("Sem jogadas para fazer.");
+        }
+
+        return this._calculoJogada.calcular(tabuleiro);
+    }
     public entrarEmPartida(partida: Partida): void {
         if (this.jogando) {
             throw new Error(`${this._nome} já está jogando.`);

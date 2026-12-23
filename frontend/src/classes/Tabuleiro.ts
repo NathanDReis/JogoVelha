@@ -24,6 +24,25 @@ export class Tabuleiro {
     public get casas(): (Simbolo | null)[][] {
         return structuredClone(this._casas);
     }
+    public get casasLivres(): Coordenada[] {
+        const casas = this._casas;
+        const casasLivres: Coordenada[] = [];
+        for(let i = 0; i < casas.length; i++) {
+            const linha: ("O" | "X" | null)[] | undefined = casas[i];
+            for(let j = 0; j < linha!.length; j++) {
+                const valor = linha![j];
+                if (valor) {
+                    continue;
+                }
+                
+                casasLivres.push({
+                    linha: i,
+                    coluna: j
+                });
+            }
+        }
+        return casasLivres;
+    }
     public get simbolos(): readonly Simbolo[] {
         return SIMBOLOS;
     }
