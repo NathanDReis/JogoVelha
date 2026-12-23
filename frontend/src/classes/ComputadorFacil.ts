@@ -1,9 +1,8 @@
-import type { CalculoJogada } from "../interfaces";
+import type { CalculoJogada, TabuleiroPublico } from "../interfaces";
 import type { Coordenada } from "../types";
-import type { Tabuleiro } from "./Tabuleiro";
 
 export class ComputadorFacil implements CalculoJogada {
-    calcular(tabuleiro: Tabuleiro): Coordenada {
+    calcular(tabuleiro: TabuleiroPublico): Coordenada {
         const casasLivres: Coordenada[] = tabuleiro.casasLivres;
         if (casasLivres.length === 0) {
             throw new Error("Sem casas livres para calcular a jogada.");

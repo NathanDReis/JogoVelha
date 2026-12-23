@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ComputadorFacil } from "../classes/ComputadorFacil";
-import { Tabuleiro } from "../classes";
+import { ComputadorFacil, Tabuleiro } from "../classes";
 import { coordenadasParaEmpate, jogarTodas } from "./helpers";
 
 describe("Computador Fácil", () => {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Jogador, Partida } from "../classes";
+import { ComputadorFacil, Jogador, Partida } from "../classes";
 import { coordenadasParaEmpate, coordenadasParaJogoGanhoSegundoJogador, coordenadasParaJogoGanhoUltimaJogada, jogarTodas } from "./helpers";
 
 // Todo teste segue o padrão AAA
@@ -78,6 +78,22 @@ describe("Partida", () => {
             expect(() => 
                 partida2.definirJogadores(j2, j3)
             ).toThrow("Sandy já está jogando em outra partida");
+        });
+        it("dois computadores jogam uma partida até o fim.", () => {
+            const partida = new Partida(3);
+            partida.definirJogadores(
+                new Jogador("PC 1", new ComputadorFacil()),
+                new Jogador("PC 2", new ComputadorFacil()),
+            );
+            partida.iniciar();
+
+            while (partida.tabuleiroAtual) {
+                const tabuleiro = partida.tabuleiroAtual;
+                const jogador = partida.jogadorDoSimbolo(tabuleiro.simboloAtual);
+                const resultado = partida.jogada(jogador.calcularJogada(tabuleiro));
+                expect(resultado).not.toBe("casa-ocupada");
+            }
+            expect(partida.finalizada).toBe(true);
         });
     });
 

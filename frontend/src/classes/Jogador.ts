@@ -1,5 +1,5 @@
-import type { Partida, Tabuleiro } from ".";
-import type { CalculoJogada } from "../interfaces";
+import type { Partida } from ".";
+import type { CalculoJogada, TabuleiroPublico } from "../interfaces";
 import type { Coordenada } from "../types";
 
 export class Jogador {
@@ -34,8 +34,11 @@ export class Jogador {
     public get jogando(): boolean {
         return !!this._partidaAtual;
     }
+    public get ehComputador(): boolean {
+        return !!this._calculoJogada;
+    }
 
-    public calcularJogada(tabuleiro: Tabuleiro): Coordenada {
+    public calcularJogada(tabuleiro: TabuleiroPublico): Coordenada {
         if (!this._calculoJogada) {
             throw new Error("Sem jogadas automáticas para fazer.");
         }
