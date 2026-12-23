@@ -8,9 +8,9 @@ export class Jogador {
     private _vitorias: number;
     private _empates: number;
     private _partidaAtual: Partida | null;
-    private _calculoJogada: CalculoJogada | null;
+    private _calculoJogada: CalculoJogada | undefined;
 
-    constructor(nome: string, calculoJogadas: CalculoJogada | null) {
+    constructor(nome: string, calculoJogadas?: CalculoJogada) {
         this._partidaAtual = null;
         this.definirNome(nome);
         this._derrotas = 0;
@@ -37,7 +37,7 @@ export class Jogador {
 
     public calcularJogada(tabuleiro: Tabuleiro): Coordenada {
         if (!this._calculoJogada) {
-            throw new Error("Sem jogadas para fazer.");
+            throw new Error("Sem jogadas automáticas para fazer.");
         }
 
         return this._calculoJogada.calcular(tabuleiro);

@@ -29,6 +29,21 @@ describe("Tabuleiro", () => {
         const casasAtuais = tabuleiro.casas;
         expect(casasAtuais.flat().every(c => c === null)).toBe(true);
     });
+    it("casas livres deve desconsiderar as preenchidas.", () => {
+        const tabuleiro = new Tabuleiro("X");
+        tabuleiro.jogada({ linha: 0, coluna: 0 });
+        tabuleiro.jogada({ linha: 0, coluna: 1 });
+        tabuleiro.jogada({ linha: 2, coluna: 2 });
+        const casasLivres = tabuleiro.casasLivres;
+        expect(casasLivres).toEqual([
+            { linha: 0, coluna: 2 },
+            { linha: 1, coluna: 0 },
+            { linha: 1, coluna: 1 },
+            { linha: 1, coluna: 2 },
+            { linha: 2, coluna: 0 },
+            { linha: 2, coluna: 1 },
+        ]);
+    });
     
     describe("Símbolo inicial aleatório", () => {
         afterEach(() => {

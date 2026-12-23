@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { Jogador, Partida } from "../classes";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Jogador, Partida, Tabuleiro } from "../classes";
 
 describe("Jogador", () => {
     it("campos limpos na criação do jogador.", () => {
@@ -48,6 +48,23 @@ describe("Jogador", () => {
             .toThrow("Aguarde a partida acabar para trocar o nome.");
             expect(() => eduardo.definirNome("Eduardo Fraga"))
             .toThrow("Aguarde a partida acabar para trocar o nome.");
+        });
+    });
+
+    describe("Jogada", () => {
+        it("não pode calcular jogada sem ter o cálculo definido.", () => {
+            const jogador = new Jogador("Nathan");
+            const tabuleiro = new Tabuleiro(null);
+            expect(() => jogador.calcularJogada(tabuleiro))
+                .toThrow("Sem jogadas automáticas para fazer.");
+        });
+        it("calcula a jogada usando o cálculo definido.", () => {
+            const coordenada = { linha: 1, coluna: 2 };
+            const calcular = vi.fn(() => coordenada);
+            const jogador = new Jogador("Computador", { calcular });
+            const tabuleiro = new Tabuleiro("X");
+            expect(jogador.calcularJogada(tabuleiro)).toEqual(coordenada);
+            expect(calcular).toHaveBeenCalledExactlyOnceWith(tabuleiro);
         });
     });
 
