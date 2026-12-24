@@ -6,14 +6,17 @@ classDiagram
         -number vitorias
         -number empates
         -Partida | null partidaAtual
+        -CalculoJogada | undefined calculoJogada
 
-        +Jogador(nome: string)
+        +Jogador(nome: string, calculoJogadas?: CalculoJogada)
         +get nome() string
         +get derrotas() number
         +get vitorias() number
         +get empates() number
         +get jogando() boolean
+        +get ehComputador() boolean
 
+        +calcularJogada(tabuleiro: TabuleiroPublico) Coordenada
         +entrarEmPartida(partida: Partida) void
         +sairDaPartida(partida: Partida) void
         +definirNome(nome: string) void
@@ -32,6 +35,7 @@ classDiagram
 
         +Tabuleiro(simboloInicial: Simbolo | null)
         +get casas() Array~Array~Simbolo | null~~
+        +get casasLivres() Coordenada[]
         +get simbolos() readonly Simbolo[]
         +get resultado() RetornoJogada
         +get simboloInicial() Simbolo
@@ -39,7 +43,7 @@ classDiagram
         +get simboloVencedor() Simbolo | null
 
         +jogada(coordenada: Coordenada) RetornoJogada
-        -verificarResultado(coordenada: Coordenada) RetornoJogada
+        -verificarResultado() RetornoJogada
     }
 
     class Partida {
@@ -73,10 +77,38 @@ classDiagram
 
     class TabuleiroPublico {
         <<interface>>
+        +readonly Coordenada[] casasLivres
         +readonly Array~Array~Simbolo | null~~ casas
         +readonly RetornoJogada resultado
+        +readonly Simbolo simboloInicial
         +readonly Simbolo simboloAtual
         +readonly Simbolo | null simboloVencedor
+    }
+
+    class CalculoJogada {
+        <<interface>>
+        +calcular(tabuleiro: TabuleiroPublico) Coordenada
+    }
+
+    class ComputadorFacil {
+        +calcular(tabuleiro: TabuleiroPublico) Coordenada
+    }
+
+    class ComputadorMedio {
+        +calcular(tabuleiro: TabuleiroPublico) Coordenada
+        -casaQueVence(tabuleiro: TabuleiroPublico, simbolo: Simbolo) Coordenada | null
+    }
+
+    class ComputadorImpossivel {
+        -Map~string, number~ notas
+
+        +calcular(tabuleiro: TabuleiroPublico) Coordenada
+        -notaDaJogada(casas: Array~Array~Simbolo | null~~, casa: Coordenada, simbolo: Simbolo) number
+    }
+
+    class venceu {
+        <<function>>
+        venceu(casas: Array~Array~Simbolo | null~~, simbolo: Simbolo) boolean
     }
 
     class Coordenada {
@@ -111,6 +143,15 @@ classDiagram
     Partida "1" *-- "0..*" Tabuleiro : historico
     Partida "1" *-- "0..1" Tabuleiro : tabuleiroAtual
     TabuleiroPublico <|.. Tabuleiro : realiza
+    Jogador o-- "0..1" CalculoJogada : calcula com
+    CalculoJogada <|.. ComputadorFacil : realiza
+    CalculoJogada <|.. ComputadorMedio : realiza
+    CalculoJogada <|.. ComputadorImpossivel : realiza
+    CalculoJogada ..> TabuleiroPublico : lê
+    CalculoJogada ..> Coordenada : retorna
+    Tabuleiro ..> venceu : usa
+    ComputadorMedio ..> venceu : usa
+    ComputadorImpossivel ..> venceu : usa
     Partida ..> TabuleiroPublico : expõe
     Partida ..> Coordenada : recebe
     Partida ..> RetornoJogada : retorna

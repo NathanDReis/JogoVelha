@@ -1,3 +1,4 @@
+import { venceu } from "../regras/venceu";
 import { SIMBOLOS, type Coordenada, type RetornoJogada, type Simbolo } from "../types";
 
 export class Tabuleiro {
@@ -23,6 +24,25 @@ export class Tabuleiro {
 
     public get casas(): (Simbolo | null)[][] {
         return structuredClone(this._casas);
+    }
+    public get casasLivres(): Coordenada[] {
+        const casas = this._casas;
+        const casasLivres: Coordenada[] = [];
+        for(let i = 0; i < casas.length; i++) {
+            const linha: ("O" | "X" | null)[] | undefined = casas[i];
+            for(let j = 0; j < linha!.length; j++) {
+                const valor = linha![j];
+                if (valor) {
+                    continue;
+                }
+                
+                casasLivres.push({
+                    linha: i,
+                    coluna: j
+                });
+            }
+        }
+        return casasLivres;
     }
     public get simbolos(): readonly Simbolo[] {
         return SIMBOLOS;
@@ -56,7 +76,7 @@ export class Tabuleiro {
         linhaCasas[coluna] = this._simboloAtual;
         this._jogadas += 1;
 
-        this._resultado = this.verificarResultado({ linha, coluna });
+        this._resultado = this.verificarResultado();
         
         if (this._resultado === "ganhou") {
             this._simboloVencedor = this._simboloAtual;
@@ -67,18 +87,8 @@ export class Tabuleiro {
 
         return this._resultado;
     }
-    private verificarResultado({ linha, coluna }: Coordenada): RetornoJogada {
-        const simbolo = this._simboloAtual;
-        const casas = this._casas;
-        const indices = [0, 1, 2];
-
-        const ganhou =
-            indices.every(i => casas[linha]?.[i] === simbolo) ||
-            indices.every(i => casas[i]?.[coluna] === simbolo) ||
-            (linha === coluna && indices.every(i => casas[i]?.[i] === simbolo)) ||
-            (linha + coluna === 2 && indices.every(i => casas[i]?.[2 - i] === simbolo));
-
-        if (ganhou) return "ganhou";
+    private verificarResultado(): RetornoJogada {
+        if (venceu(this._casas, this._simboloAtual)) return "ganhou";
         if (this._jogadas === 9) return "empatou";
         return "continuar";
     }

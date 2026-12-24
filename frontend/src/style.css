@@ -166,6 +166,11 @@ h2 {
     opacity: 0.7;
 }
 
+.campo input[type="text"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .campo legend {
     padding: 0;
     margin-bottom: 0.45rem;
@@ -175,6 +180,10 @@ h2 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.5rem;
+}
+
+.opcoes.duas-colunas {
+    grid-template-columns: repeat(2, 1fr);
 }
 
 .opcao input {
