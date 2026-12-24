@@ -8,6 +8,8 @@
 
 Jogo da velha para jogar contra outra pessoa ou contra o computador, disputado em partidas de várias rodadas, com placar e histórico de vitórias, empates e derrotas de cada jogador.
 
+**[Jogar online](https://nathandreis.github.io/JogoVelha/)**
+
 ## Níveis do computador
 
 | Nível | Como joga |
