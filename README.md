@@ -14,7 +14,7 @@ Jogo da velha para jogar contra outra pessoa ou contra o computador, disputado e
 |---|---|
 | Fácil | Sorteia uma casa livre |
 | Médio | Vence se puder, bloqueia a vitória do adversário e, no resto, sorteia |
-| Impossível | Além de vencer e bloquear, segue uma estratégia de quinas e centro. Nunca perde, e um teste percorre todas as partidas possíveis para garantir isso |
+| Impossível | Abre em uma quina e depois simula todas as continuações até o fim (minimax). Nunca perde, e um teste percorre todas as partidas possíveis para garantir isso |
 
 Para criar um nível novo, implemente a interface `CalculoJogada`, adicione a classe ao mapa `computadores` em `frontend/src/main.ts` e inclua a opção no formulário do `frontend/index.html`.
 

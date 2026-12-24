@@ -100,9 +100,10 @@ classDiagram
     }
 
     class ComputadorImpossivel {
+        -Map~string, number~ notas
+
         +calcular(tabuleiro: TabuleiroPublico) Coordenada
-        -casaQueVence(tabuleiro: TabuleiroPublico, simbolo: Simbolo) Coordenada | null
-        -casaLogica(tabuleiro: TabuleiroPublico, simbolo: Simbolo, adversario: Simbolo) Coordenada | null
+        -notaDaJogada(casas: Array~Array~Simbolo | null~~, casa: Coordenada, simbolo: Simbolo) number
     }
 
     class venceu {
