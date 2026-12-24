@@ -27,14 +27,31 @@
                     <input type="text" name="nome1" maxlength="20" autocomplete="off" placeholder="Nome do jogador 1">
                 </label>
 
+                <fieldset class="campo">
+                    <legend class="rotulo">Adversário</legend>
+                    <div class="opcoes duas-colunas">
+                        <label class="opcao">
+                            <input type="radio" name="adversario" value="pessoa" checked>
+                            <span>Pessoa</span>
+                        </label>
+                        <label class="opcao">
+                            <input type="radio" name="adversario" value="facil">
+                            <span>PC fácil</span>
+                        </label>
+                        <label class="opcao">
+                            <input type="radio" name="adversario" value="medio">
+                            <span>PC médio</span>
+                        </label>
+                        <label class="opcao">
+                            <input type="radio" name="adversario" value="impossivel">
+                            <span>PC impossível</span>
+                        </label>
+                    </div>
+                </fieldset>
+
                 <label class="campo">
                     <span class="rotulo">Jogador 2</span>
-                    <input type="text" name="nome2" maxlength="20" autocomplete="off" placeholder="Nome do jogador 2">
-                </label>
-
-                <label>
-                    <input type="checkbox" name="computador">
-                    <span>Jogador 2 é o computador (fácil)</span>
+                    <input id="nome-jogador-2" type="text" name="nome2" maxlength="20" autocomplete="off" placeholder="Nome do jogador 2">
                 </label>
 
                 <fieldset class="campo">

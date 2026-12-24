@@ -1,6 +1,6 @@
 import "./style.css";
-import { ComputadorFacil, Jogador, Partida } from "./classes";
-import type { TabuleiroPublico } from "./interfaces";
+import { ComputadorFacil, ComputadorImpossivel, ComputadorMedio, Jogador, Partida } from "./classes";
+import type { CalculoJogada, TabuleiroPublico } from "./interfaces";
 import { SIMBOLOS, type Simbolo } from "./types";
 
 // Este arquivo só liga a página às classes do domínio.
@@ -26,6 +26,7 @@ type Tela = keyof typeof telas;
 
 const formConfiguracao = elemento<HTMLFormElement>("form-configuracao");
 const erroConfiguracao = elemento("erro-configuracao");
+const inputNome2 = elemento<HTMLInputElement>("nome-jogador-2");
 
 const cartoes: Record<Simbolo, { cartao: HTMLElement; nome: HTMLElement; pontos: HTMLElement }> = {
     O: { cartao: elemento("cartao-o"), nome: elemento("nome-o"), pontos: elemento("pontos-o") },
@@ -325,14 +326,34 @@ function criarJogador(valor: FormDataEntryValue | null, rotulo: string): Jogador
     }
 }
 
+// As chaves são os valores do radio "adversario"; "pessoa" fica de fora.
+const computadores = new Map<string, { nome: string; criarCalculo: () => CalculoJogada }>([
+    ["facil", { nome: "Computador (fácil)", criarCalculo: () => new ComputadorFacil() }],
+    ["medio", { nome: "Computador (médio)", criarCalculo: () => new ComputadorMedio() }],
+    ["impossivel", { nome: "Computador (impossível)", criarCalculo: () => new ComputadorImpossivel() }],
+]);
+
+function computadorEscolhido() {
+    return computadores.get(String(new FormData(formConfiguracao).get("adversario")));
+}
+
+function atualizarCampoNome2(): void {
+    inputNome2.disabled = computadorEscolhido() !== undefined;
+}
+
+formConfiguracao.addEventListener("change", atualizarCampoNome2);
+// O navegador pode restaurar o radio marcado ao recarregar a página.
+atualizarCampoNome2();
+
 formConfiguracao.addEventListener("submit", evento => {
     evento.preventDefault();
     const dados = new FormData(formConfiguracao);
 
     try {
         const jogador1 = criarJogador(dados.get("nome1"), "Jogador 1");
-        const jogador2 = dados.has("computador") 
-            ? new Jogador("Computador", new ComputadorFacil())
+        const computador = computadorEscolhido();
+        const jogador2 = computador
+            ? new Jogador(computador.nome, computador.criarCalculo())
             : criarJogador(dados.get("nome2"), "Jogador 2");
         numeroRodadas = Number(dados.get("rodadas"));
         erroConfiguracao.textContent = "";
