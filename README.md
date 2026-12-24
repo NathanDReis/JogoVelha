@@ -6,7 +6,17 @@
 ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-24-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white)
 
-Jogo da velha para dois jogadores, disputado em partidas de várias rodadas, com placar e histórico de vitórias, empates e derrotas de cada jogador.
+Jogo da velha para jogar contra outra pessoa ou contra o computador, disputado em partidas de várias rodadas, com placar e histórico de vitórias, empates e derrotas de cada jogador.
+
+## Níveis do computador
+
+| Nível | Como joga |
+|---|---|
+| Fácil | Sorteia uma casa livre |
+| Médio | Vence se puder, bloqueia a vitória do adversário e, no resto, sorteia |
+| Impossível | Além de vencer e bloquear, segue uma estratégia de quinas e centro. Nunca perde, e um teste percorre todas as partidas possíveis para garantir isso |
+
+Para criar um nível novo, implemente a interface `CalculoJogada`, adicione a classe ao mapa `computadores` em `frontend/src/main.ts` e inclua a opção no formulário do `frontend/index.html`.
 
 ## Pré-requisitos
 
